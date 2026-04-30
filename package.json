@@ -14,11 +14,11 @@
   },
   "keywords": [],
   "contributors": [
-    "Majid Shahani https://github.com/majid-shahani"
-    "Mohamad El Bast"
+    "Majid Shahani https://github.com/majid-shahani",
+    "Mohamad El Bast",
     "Manar Mansour",
     "Mahamadou Massaman Traore",
-    "Moaz Gad",
+    "Moaz Gad"
   ],
   "license": "GPL-3.0-or-later",
   "type": "module",
