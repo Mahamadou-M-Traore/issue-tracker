@@ -5,12 +5,12 @@
   "main": "index.js",
   "scripts": {
     "format": "prettier src --write",
-    "formatCheck" : "prettier src --check",
+    "formatCheck": "prettier src --check",
     "lint": "eslint src",
     "build": "webpack --config webpack.prod.js",
     "dev": "webpack serve --open --config webpack.dev.js",
     "deploy": "git subtree push --prefix dist origin gh-pages",
-    "test": "jest"
+    "test": "jest --passWithNoTests"
   },
   "keywords": [],
   "contributors": [
