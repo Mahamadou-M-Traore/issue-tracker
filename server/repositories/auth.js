@@ -1,6 +1,6 @@
 import pool from '../db/pool.js';
 
-async function findByUser(user) {
+async function findByUsername(user) {
   const query = `
     SELECT *
     FROM users
@@ -24,4 +24,4 @@ async function createUser({ username, passwordHash, role }) {
   return result.rows[0];
 }
 
-export { createUser, findByUser };
+export { createUser, findByUsername as findByUsername };

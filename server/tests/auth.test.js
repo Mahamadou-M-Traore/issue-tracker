@@ -3,6 +3,10 @@ import * as repo from '../repositories/auth.js';
 import * as service from '../services/auth.js';
 import argon2 from 'argon2';
 
+afterAll(async () => {
+  await pool.end();
+});
+
 describe('Auth Repository', () => {
   const usernames = [];
 
@@ -13,7 +17,6 @@ describe('Auth Repository', () => {
         usernames,
       ]);
     }
-    //await pool.end();
   });
 
   test('createUser should insert and return user (no password)', async () => {
@@ -34,7 +37,7 @@ describe('Auth Repository', () => {
   test('findByUsername should return inserted user', async () => {
     const username = usernames[0];
 
-    const user = await repo.findByUser(username);
+    const user = await repo.findByUsername(username);
 
     expect(user).toBeDefined();
     expect(user.username).toBe(username);
@@ -55,7 +58,6 @@ describe('Auth Service', () => {
         usernames,
       ]);
     }
-    await pool.end();
   });
 
   test('registerUser should create user with hashed password and default role', async () => {

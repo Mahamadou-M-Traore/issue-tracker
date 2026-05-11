@@ -1,10 +1,10 @@
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import env from '../config/env.js';
-import { findByUser, createUser } from '../repositories/auth.js';
+import { findByUsername, createUser } from '../repositories/auth.js';
 
 export async function registerUser({ username, password }) {
-  const existingUser = await findByUser(username);
+  const existingUser = await findByUsername(username);
   if (existingUser) {
     throw Error('Username already exists');
   }
@@ -24,7 +24,7 @@ export async function registerUser({ username, password }) {
 }
 
 export async function loginUser({ username, password }) {
-  const user = await findByUser(username);
+  const user = await findByUsername(username);
   if (!user) return null; // vulnerable to timing side-channel :)
 
   const isValid = await argon2.verify(user.password_hash, password);
