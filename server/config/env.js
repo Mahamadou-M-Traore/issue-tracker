@@ -14,6 +14,7 @@ const env = {
   nodeEnv: ENV,
   databaseUrl: process.env.DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
+  client: process.env.CLIENT_URL,
 };
 
 export default Object.freeze(env);
