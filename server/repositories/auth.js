@@ -20,7 +20,8 @@ async function createUser({ username, passwordHash, role }) {
     `;
 
   const values = [username, passwordHash, role];
-  return await pool.query(query, values).rows[0];
+  const result = await pool.query(query, values);
+  return result.rows[0];
 }
 
 export { createUser, findByUser };
