@@ -15,7 +15,7 @@ afterAll(async () => await pool.end());
 // REPOSITORY TESTS
 //
 
-describe.skip('Issues Repository', () => {
+describe('Issues Repository', () => {
   const createdIssues = [];
   afterAll(async () => {
     if (createdIssues.length > 0) {
@@ -88,7 +88,7 @@ describe.skip('Issues Repository', () => {
 // SERVICE TESTS
 //
 
-describe.skip('Issues Service', () => {
+describe('Issues Service', () => {
   const issueIds = [];
   const userIds = [];
 

@@ -5,6 +5,7 @@ import env from './config/env.js';
 
 import authRoutes from './routes/auth.route.js';
 import userRoutes from './routes/user.route.js';
+import issueRoutes from './routes/issues.route.js';
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.get('/health', (req, res) => {
 // Routes
 app.use('/auth', authRoutes);
 app.use('/user', userRoutes);
+app.use('/issues', issueRoutes);
 
 // Errors
 app.use((req, res) => {
@@ -29,7 +31,6 @@ app.use((req, res) => {
     error: 'Route not found.',
   });
 });
-
 app.use((err, req, res) => {
   console.error(err);
   res.status(err.status || 500).json({

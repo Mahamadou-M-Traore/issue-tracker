@@ -2,7 +2,7 @@ import pool from '../db/pool.js';
 
 async function findByUsername(user) {
   const query = `
-    SELECT public_id, password_hash, role
+    SELECT username, public_id, password_hash, role
     FROM users
     WHERE username = $1
     LIMIT 1
