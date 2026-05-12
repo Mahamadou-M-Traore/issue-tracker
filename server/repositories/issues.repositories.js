@@ -52,15 +52,14 @@ export async function createIssue({ title, description, priority }) {
 export async function updateIssueStatus(publicId, status) {
   const query = `
     UPDATE issues
-    SET status = $1,
+    SET status = $1::varchar,
         completed_at = CASE 
-          WHEN $1 = 'finished' THEN CURRENT_TIMESTAMP
+          WHEN $1::varchar = 'finished' THEN CURRENT_TIMESTAMP
           ELSE completed_at
         END
     WHERE public_id = $2
-    RETURNING *
+    RETURNING public_id, status, completed_at
   `;
-  //TODO: make sure sequential id not included
 
   const result = await pool.query(query, [status, publicId]);
   return result.rows[0] || null;
@@ -72,8 +71,8 @@ export async function assignIssue(publicId, userId) {
     UPDATE issues
     SET assigned_to = $1
     WHERE public_id = $2
-    RETURNING *
-  `; //TODO: make sure sequential id not included
+    RETURNING public_id, status, assigned_to
+  `;
 
   const result = await pool.query(query, [userId, publicId]);
   return result.rows[0] || null;
@@ -84,7 +83,7 @@ export async function deleteIssue(publicId) {
   const query = `
     DELETE FROM issues
     WHERE public_id = $1
-    RETURNING *
+    RETURNING public_id, title, priority, status, assigned_to
   `;
 
   const result = await pool.query(query, [publicId]);

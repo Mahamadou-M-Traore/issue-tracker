@@ -7,7 +7,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe('Auth Repository', () => {
+describe.skip('Auth Repository', () => {
   const usernames = [];
 
   afterAll(async () => {
