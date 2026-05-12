@@ -1,6 +1,6 @@
 import pool from '../db/pool.js';
-import * as repo from '../repositories/repositories.auth.js';
-import * as service from '../services/services.auth.js';
+import * as repo from '../repositories/auth.repositories.js';
+import * as service from '../services/auth.services.js';
 import argon2 from 'argon2';
 
 afterAll(async () => {

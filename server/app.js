@@ -3,8 +3,8 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import env from './config/env.js';
 
-import authRoutes from './routes/routes.auth.js';
-import userRoutes from './routes/routes.user.js';
+import authRoutes from './routes/auth.routes.js';
+import userRoutes from './routes/user.routes.js';
 
 const app = express();
 

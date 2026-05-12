@@ -4,7 +4,7 @@ import env from '../config/env.js';
 import {
   findByUsername,
   createUser,
-} from '../repositories/repositories.auth.js';
+} from '../repositories/auth.repositories.js';
 
 export async function registerUser({ username, password }) {
   const existingUser = await findByUsername(username);
