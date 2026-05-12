@@ -6,7 +6,7 @@ import {
   updateIssueStatus,
   assignIssue,
   deleteIssue,
-} from '../repositories/issues.repositories.js';
+} from '../repositories/issues.repository.js';
 
 afterAll(async () => await pool.end());
 

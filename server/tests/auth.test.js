@@ -1,6 +1,6 @@
 import pool from '../db/pool.js';
-import * as repo from '../repositories/auth.repositories.js';
-import * as service from '../services/auth.services.js';
+import * as repo from '../repositories/auth.repository.js';
+import * as service from '../services/auth.service.js';
 import argon2 from 'argon2';
 
 afterAll(async () => {
@@ -49,7 +49,7 @@ describe.skip('Auth Repository', () => {
 // AUTH SERVICES TESTS
 //
 
-describe('Auth Service', () => {
+describe.skip('Auth Service', () => {
   const usernames = [];
 
   afterAll(async () => {

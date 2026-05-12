@@ -1,4 +1,4 @@
-import { registerUser, loginUser } from '../services/auth.services.js';
+import { registerUser, loginUser } from '../services/auth.service.js';
 
 export async function register(req, res) {
   try {
