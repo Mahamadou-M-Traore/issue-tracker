@@ -90,6 +90,9 @@ export async function assignIssue(req, res) {
       if (result.error === 'Forbidden') {
         return res.status(403).json(result);
       }
+      if (result.error === 'User not found') {
+        return res.status(404).json(result);
+      }
       return res.status(400).json(result);
     }
     return res.status(200).json(result);

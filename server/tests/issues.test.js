@@ -64,8 +64,8 @@ describe('Issues Repository', () => {
   // 5
   test('assignIssue should set assigned_to', async () => {
     // assumes at least one user exists in DB
-    const userResult = await pool.query('SELECT id FROM users LIMIT 1');
-    const userId = userResult.rows[0].id;
+    const userResult = await pool.query('SELECT public_id FROM users LIMIT 1');
+    const userId = userResult.rows[0].public_id;
     const updated = await assignIssue(createdIssues[0], userId);
 
     expect(updated.assigned_to).toBe(userId);
@@ -99,17 +99,19 @@ describe('Issues Service', () => {
       ]);
     }
     if (userIds.length > 0) {
-      await pool.query('DELETE FROM users WHERE id = ANY($1)', [userIds]);
+      await pool.query('DELETE FROM users WHERE public_id = ANY($1)', [
+        userIds,
+      ]);
     }
   });
 
   beforeAll(async () => {
     const res = await pool.query(`
-      INSERT INTO users (username, password_hash, role)
-      VALUES ('service_test_user', 'hash', 'user')
-      RETURNING id
+      INSERT INTO users (username, password_hash, role, full_name)
+      VALUES ('service_test_user', 'hash', 'user', 'full-name')
+      RETURNING public_id
     `);
-    userIds.push(res.rows[0].id);
+    userIds.push(res.rows[0].public_id);
   });
 
   // 1

@@ -27,6 +27,7 @@ describe('Auth Repository', () => {
       username,
       passwordHash: 'hashed_password',
       role: 'user',
+      fullName: 'full-name',
     });
 
     expect(result).toHaveProperty('public_id');
@@ -64,11 +65,13 @@ describe('Auth Service', () => {
   test('registerUser should create user with hashed password and default role', async () => {
     const username = `svc_${Date.now()}`;
     const password = 'plain_password';
+    const fullName = 'full-name';
     usernames.push(username);
 
     const result = await service.registerUser({
       username,
       password,
+      fullName,
     });
 
     expect(result.success).toBeTruthy();
@@ -101,6 +104,7 @@ describe('Auth Service', () => {
       username,
       passwordHash: hashed,
       role: 'user',
+      fullName: 'full-name',
     });
 
     const result = await service.loginUser({
@@ -124,6 +128,7 @@ describe('Auth Service', () => {
       username,
       passwordHash: hashed,
       role: 'user',
+      fullName: 'full-name',
     });
 
     const result = await service.loginUser({

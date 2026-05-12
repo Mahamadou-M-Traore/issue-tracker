@@ -2,24 +2,27 @@ import { registerUser, loginUser } from '../services/auth.service.js';
 
 export async function register(req, res) {
   try {
-    const { username, password } = req.body;
+    const { username, password, fullName } = req.body;
     if (
       typeof username !== 'string' ||
       typeof password !== 'string' ||
+      typeof fullName !== 'string' ||
       username.trim() === '' ||
-      password.trim() === ''
+      password.trim() === '' ||
+      fullName.trim() === ''
     ) {
-      return res
-        .status(400)
-        .json({ success: false, error: 'Username and password are required.' });
+      return res.status(400).json({
+        success: false,
+        error: 'username, password, and fullName are required.',
+      });
     }
 
     const result = await registerUser({
       username: username.trim(),
       password: password.trim(),
+      fullName: fullName.trim(),
     });
     if (!result.success) return res.status(403).json(result);
-
     return res.status(201).json(result);
   } catch (err) {
     console.error(err);

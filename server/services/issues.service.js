@@ -6,6 +6,7 @@ import {
   assignIssue,
   deleteIssue,
 } from '../repositories/issues.repository.js';
+import { findByPublicID } from '../repositories/auth.repository.js';
 
 const VALID_STATUS = ['available', 'in_progress', 'finished'];
 const VALID_PRIORITY = ['low', 'medium', 'high'];
@@ -77,15 +78,23 @@ export async function updateStatusService(publicId, newStatus) {
   return { success: true, issue: updatedIssue };
 }
 
-export async function assignIssueService(publicId, userId, userRole) {
-  if (userRole !== 'admin') return { success: false, error: 'Forbidden' };
+export async function assignIssueService(
+  publicId,
+  assignedUserPublicId,
+  requestingUserRole
+) {
+  if (requestingUserRole !== 'admin')
+    return { success: false, error: 'Forbidden' };
+
+  const user = await findByPublicID(assignedUserPublicId);
+  if (!user) return { success: false, error: 'User not found' };
 
   const currentIssue = await findIssueByPublicId(publicId);
   if (!currentIssue) return { success: false, error: 'Issue not found' };
   if (currentIssue.status === 'finished')
     return { success: false, error: 'Cannot assign finished issue' };
 
-  const updatedIssue = await assignIssue(publicId, userId);
+  const updatedIssue = await assignIssue(publicId, assignedUserPublicId);
   return { success: true, issue: updatedIssue };
 }
 

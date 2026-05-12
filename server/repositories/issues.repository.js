@@ -12,7 +12,7 @@ export async function findAllIssues() {
       i.completed_at,
       u.username AS assigned_to_username
     FROM issues i
-    LEFT JOIN users u ON i.assigned_to = u.id
+    LEFT JOIN users u ON i.assigned_to = u.public_id
     ORDER BY i.date_created DESC
   `;
 
@@ -61,8 +61,7 @@ export async function updateIssueStatus(publicId, status) {
   return result.rows[0] || null;
 }
 
-// assign issue (admin only)
-export async function assignIssue(publicId, userId) {
+export async function assignIssue(issuePublicId, userPublicId) {
   const query = `
     UPDATE issues
     SET assigned_to = $1
@@ -70,7 +69,7 @@ export async function assignIssue(publicId, userId) {
     RETURNING public_id, status, assigned_to
   `;
 
-  const result = await pool.query(query, [userId, publicId]);
+  const result = await pool.query(query, [userPublicId, issuePublicId]);
   return result.rows[0] || null;
 }
 

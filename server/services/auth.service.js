@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import env from '../config/env.js';
 import { findByUsername, createUser } from '../repositories/auth.repository.js';
 
-export async function registerUser({ username, password }) {
+export async function registerUser({ username, password, fullName }) {
   const existingUser = await findByUsername(username);
   if (existingUser)
     return {
@@ -16,6 +16,7 @@ export async function registerUser({ username, password }) {
     username,
     passwordHash,
     role: 'user',
+    fullName,
   });
 
   return {
