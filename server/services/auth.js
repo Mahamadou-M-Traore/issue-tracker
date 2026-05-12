@@ -5,9 +5,11 @@ import { findByUsername, createUser } from '../repositories/auth.js';
 
 export async function registerUser({ username, password }) {
   const existingUser = await findByUsername(username);
-  if (existingUser) {
-    throw Error('Username already exists');
-  }
+  if (existingUser)
+    return {
+      success: false,
+      error: 'Username Already Exists.',
+    };
 
   const passwordHash = await argon2.hash(password);
   const user = await createUser({
@@ -17,18 +19,27 @@ export async function registerUser({ username, password }) {
   });
 
   return {
-    public_id: user.public_id,
+    success: true,
+    publicId: user.public_id,
     role: user.role,
-    created_at: user.created_at,
+    createdAt: user.created_at,
   };
 }
 
 export async function loginUser({ username, password }) {
   const user = await findByUsername(username);
-  if (!user) return null; // vulnerable to timing side-channel :)
+  if (!user)
+    return {
+      success: false,
+      error: 'Invalid Credentials.',
+    }; // vulnerable to timing side-channel :)
 
   const isValid = await argon2.verify(user.password_hash, password);
-  if (!isValid) return null;
+  if (!isValid)
+    return {
+      success: false,
+      error: 'Invalid Credentials.',
+    };
 
   const token = jwt.sign(
     {
@@ -40,10 +51,9 @@ export async function loginUser({ username, password }) {
   );
 
   return {
-    user: {
-      publicId: user.public_id,
-      role: user.role,
-    },
+    success: true,
+    publicId: user.public_id,
+    role: user.role,
     token,
   };
 }

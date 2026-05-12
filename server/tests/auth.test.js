@@ -60,6 +60,7 @@ describe('Auth Service', () => {
     }
   });
 
+  // 1
   test('registerUser should create user with hashed password and default role', async () => {
     const username = `svc_${Date.now()}`;
     const password = 'plain_password';
@@ -70,20 +71,27 @@ describe('Auth Service', () => {
       password,
     });
 
-    expect(result).toHaveProperty('public_id');
+    expect(result.success).toBeTruthy();
+    expect(result.publicId).toBeDefined();
+    expect(result.role).toBeDefined();
     expect(result.role).toBe('user');
+    expect(result.createdAt).toBeDefined();
   });
 
-  test('loginUser should return null for non-existent user', async () => {
+  // 2
+  test('loginUser should return error for non-existent user', async () => {
     const result = await service.loginUser({
       username: 'does_not_exist',
       password: 'any',
     });
 
-    expect(result).toBeNull();
+    expect(result.success).toBeFalsy();
+    expect(result.success).toBe(false);
+    expect(result.error).toBeDefined();
   });
 
-  test('loginUser should return null for wrong password', async () => {
+  // 3
+  test('loginUser should return error for wrong password', async () => {
     const username = `login_${Date.now()}`;
     usernames.push(username);
 
@@ -99,10 +107,12 @@ describe('Auth Service', () => {
       username,
       password: 'wrong_password',
     });
-
-    expect(result).toBeNull();
+    expect(result.success).toBeFalsy();
+    expect(result.success).toBe(false);
+    expect(result.error).toBeDefined();
   });
 
+  // 4
   test('loginUser should return token and user for correct credentials', async () => {
     const username = `login_ok_${Date.now()}`;
     usernames.push(username);
@@ -123,7 +133,7 @@ describe('Auth Service', () => {
 
     expect(result).not.toBeNull();
     expect(result.token).toBeDefined();
-    expect(result.user).toHaveProperty('publicId');
-    expect(result.user.role).toBe('user');
+    expect(result.publicId).toBeDefined();
+    expect(result.role).toBe('user');
   });
 });
