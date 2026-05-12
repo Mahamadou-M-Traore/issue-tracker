@@ -1,6 +1,7 @@
 import app from './app.js';
-import env from './config/env.js';
+import { env, validateEnv } from './config/env.js';
 
+validateEnv();
 const server = app.listen(env.port, () =>
   console.log(`running on port ${env.port} in ${env.nodeEnv} mode`)
 );
