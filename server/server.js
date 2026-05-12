@@ -11,6 +11,16 @@ process.on('unhandledRejection', (err) => {
 });
 process.on('uncaughtException', (err) => {
   console.error('Uncaught Exception:', err);
-  server.close(() => process.exit(1));
-  setTimeout(() => process.exit(1), 5000);
+  process.exit(1);
+});
+
+process.on('SIGTERM', () => {
+  server.close(() => {
+    console.log('Server closed');
+  });
+});
+process.on('SIGINT', () => {
+  server.close(() => {
+    console.log('Server closed (SIGINT)');
+  });
 });

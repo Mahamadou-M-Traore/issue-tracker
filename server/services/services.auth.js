@@ -1,7 +1,10 @@
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import env from '../config/env.js';
-import { findByUsername, createUser } from '../repositories/auth.js';
+import {
+  findByUsername,
+  createUser,
+} from '../repositories/repositories.auth.js';
 
 export async function registerUser({ username, password }) {
   const existingUser = await findByUsername(username);

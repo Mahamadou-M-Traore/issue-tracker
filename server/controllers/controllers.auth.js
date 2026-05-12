@@ -1,5 +1,4 @@
-import env from '../config/env.js';
-import { registerUser, loginUser } from '../services/auth.js';
+import { registerUser, loginUser } from '../services/services.auth.js';
 
 export async function register(req, res) {
   try {
@@ -15,7 +14,10 @@ export async function register(req, res) {
         .json({ success: false, error: 'Username and password are required.' });
     }
 
-    const result = await registerUser({ username: username.trim(), password });
+    const result = await registerUser({
+      username: username.trim(),
+      password: password.trim(),
+    });
     if (!result.success) return res.status(403).json(result);
 
     return res.status(201).json(result);
@@ -43,7 +45,10 @@ export async function login(req, res) {
       });
     }
 
-    const result = await loginUser({ username: username.trim(), password });
+    const result = await loginUser({
+      username: username.trim(),
+      password: password.trim(),
+    });
     if (!result.success) return res.status(401).json(result);
 
     res.cookie('token', result.token, {

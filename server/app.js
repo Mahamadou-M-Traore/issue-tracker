@@ -3,6 +3,9 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import env from './config/env.js';
 
+import authRoutes from './routes/routes.auth.js';
+import userRoutes from './routes/routes.user.js';
+
 const app = express();
 
 app.use(express.json());
@@ -15,10 +18,23 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
+// Routes
+app.use('/auth', authRoutes);
+app.use('/user', userRoutes);
+
+// Errors
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: 'Route not found.',
+  });
+});
+
 app.use((err, req, res) => {
   console.error(err);
   res.status(err.status || 500).json({
-    message: err.message || 'Internal Server Error',
+    success: false,
+    error: err.message || 'Internal Server Error',
   });
 });
 
