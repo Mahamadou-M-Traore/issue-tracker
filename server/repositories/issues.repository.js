@@ -1,6 +1,5 @@
 import pool from '../db/pool.js';
 
-// GET all issues
 export async function findAllIssues() {
   const query = `
     SELECT 
@@ -21,10 +20,9 @@ export async function findAllIssues() {
   return result.rows;
 }
 
-// GET issue by id
 export async function findIssueByPublicId(publicId) {
   const query = `
-    SELECT *
+    SELECT public_id, title, description, priority, status, date_created, assigned_to, completed_at
     FROM issues
     WHERE public_id = $1
     LIMIT 1
@@ -34,7 +32,6 @@ export async function findIssueByPublicId(publicId) {
   return result.rows[0] || null;
 }
 
-// CREATE issue
 export async function createIssue({ title, description, priority }) {
   const query = `
     INSERT INTO issues (title, description, priority, status)
@@ -48,7 +45,6 @@ export async function createIssue({ title, description, priority }) {
   return result.rows[0];
 }
 
-// UPDATE status
 export async function updateIssueStatus(publicId, status) {
   const query = `
     UPDATE issues

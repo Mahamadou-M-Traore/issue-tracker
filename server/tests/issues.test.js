@@ -7,6 +7,7 @@ import {
   assignIssue,
   deleteIssue,
 } from '../repositories/issues.repository.js';
+import * as service from '../services/issues.service.js';
 
 afterAll(async () => await pool.end());
 
@@ -80,5 +81,131 @@ describe.skip('Issues Repository', () => {
     const deleted = await deleteIssue(issue.public_id);
 
     expect(deleted.public_id).toBe(issue.public_id);
+  });
+});
+
+//
+// SERVICE TESTS
+//
+
+describe.skip('Issues Service', () => {
+  const issueIds = [];
+  const userIds = [];
+
+  afterAll(async () => {
+    if (issueIds.length > 0) {
+      await pool.query('DELETE FROM issues WHERE public_id = ANY($1)', [
+        issueIds,
+      ]);
+    }
+    if (userIds.length > 0) {
+      await pool.query('DELETE FROM users WHERE id = ANY($1)', [userIds]);
+    }
+  });
+
+  beforeAll(async () => {
+    const res = await pool.query(`
+      INSERT INTO users (username, password_hash, role)
+      VALUES ('service_test_user', 'hash', 'user')
+      RETURNING id
+    `);
+    userIds.push(res.rows[0].id);
+  });
+
+  // 1
+  test('createIssueService should reject invalid priority', async () => {
+    const result = await service.createIssueService({
+      title: 'Test',
+      description: 'desc',
+      priority: 'invalid',
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Invalid priority');
+  });
+
+  // 2
+  test('createIssueService should create valid issue', async () => {
+    const result = await service.createIssueService({
+      title: 'Valid Issue',
+      description: 'desc',
+      priority: 'low',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.issue.public_id).toBeDefined();
+    issueIds.push(result.issue.public_id);
+  });
+
+  // 3
+  test('updateStatusService should reject invalid status', async () => {
+    const result = await service.updateStatusService(issueIds[0], 'bad_status');
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Invalid status');
+  });
+
+  // 4
+  test('assignIssueService should forbid non-admin', async () => {
+    const result = await service.assignIssueService(
+      issueIds[0],
+      userIds[0],
+      'user'
+    );
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Forbidden');
+  });
+
+  // 5
+  test('assignIssueService should allow admin', async () => {
+    const result = await service.assignIssueService(
+      issueIds[0],
+      userIds[0],
+      'admin'
+    );
+
+    expect(result.success).toBe(true);
+    expect(result.issue.public_id).toBe(issueIds[0]);
+    expect(result.issue.assigned_to).toBe(userIds[0]);
+  });
+
+  // 6
+  test('updateStatusService should update valid status', async () => {
+    const result = await service.updateStatusService(
+      issueIds[0],
+      'in_progress'
+    );
+
+    expect(result.success).toBe(true);
+    expect(result.issue.status).toBe('in_progress');
+  });
+
+  // 7
+  test('deleteIssueService should forbid non-admin', async () => {
+    const result = await service.deleteIssueService(issueIds[0], 'user');
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Forbidden');
+  });
+
+  // 8
+  test('deleteIssueService should allow admin', async () => {
+    const temp = await service.createIssueService({
+      title: 'Delete Me',
+      description: 'temp',
+      priority: 'low',
+    });
+
+    issueIds.push(temp.issue.public_id);
+    const result = await service.deleteIssueService(
+      temp.issue.public_id,
+      'admin'
+    );
+
+    expect(result.success).toBe(true);
+    expect(result.issue.public_id).toBe(temp.issue.public_id);
+    expect(result.issue.title).toBe(temp.issue.title);
+    expect(result.issue.priority).toBe(temp.issue.priority);
   });
 });
