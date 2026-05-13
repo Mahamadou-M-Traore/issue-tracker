@@ -4,19 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Issue Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="auth-wrapper">
       <div class="auth-card">
 
+        <!-- TABS -->
         <div class="tabs">
           <button class="tab active" id="tab-login" onclick="showTab('login')">Login</button>
           <button class="tab" id="tab-register" onclick="showTab('register')">Register</button>
         </div>
 
+        <!-- LOGIN FORM -->
         <div class="form-section" id="form-login">
           <h2 class="form-title">Welcome</h2>
-          <div id="login-error" class="error-msg hidden"></div>
+          <div id="login-error" class="error-msg hidden">Invalid username or password.</div>
           <div class="form-group">
             <input type="text" id="login-username" class="form-input" placeholder="Username" />
           </div>
@@ -26,6 +29,7 @@
           <button class="btn-primary" onclick="handleLogin()">Login</button>
         </div>
 
+        <!-- REGISTER FORM -->
         <div class="form-section hidden" id="form-register">
           <h2 class="form-title">Create Account</h2>
           <div id="register-error" class="error-msg hidden"></div>
@@ -49,6 +53,7 @@
     </div>
 
     <script>
+      // ── Tab switching ──────────────────────────────────────────────
       function showTab(tab) {
         document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
         document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
@@ -63,6 +68,7 @@
         });
       }
 
+      // ── Mock user storage (localStorage) ─────────────────────────
       function getUsers() {
         return JSON.parse(localStorage.getItem('it_users') || '[]');
       }
@@ -70,37 +76,68 @@
         localStorage.setItem('it_users', JSON.stringify(users));
       }
 
+      // ── Login ─────────────────────────────────────────────────────
       function handleLogin() {
         const username = document.getElementById('login-username').value.trim();
         const password = document.getElementById('login-password').value;
-        if (!username || !password) { showError('login-error','Please fill in all fields.'); return; }
-        const user = getUsers().find(u => u.username === username && u.password === password);
+
+        if (!username || !password) {
+          showError('login-error', 'Please fill in all fields.');
+          return;
+        }
+
+        const users = getUsers();
+        const user = users.find(u => u.username === username && u.password === password);
+
         if (user) {
           localStorage.setItem('it_current_user', JSON.stringify(user));
           window.location.href = 'issues.html';
         } else {
-          showError('login-error','Invalid username or password.');
+          showError('login-error', 'Invalid username or password.');
         }
       }
 
+      // ── Register ──────────────────────────────────────────────────
       function handleRegister() {
-        const fullname = document.getElementById('register-fullname').value.trim();
-        const username = document.getElementById('register-username').value.trim();
-        const password = document.getElementById('register-password').value;
-        const confirm  = document.getElementById('register-confirm').value;
-        if (!fullname || !username || !password || !confirm) { showError('register-error','Please fill in all fields.'); return; }
-        if (password !== confirm) { showError('register-error','Passwords do not match.'); return; }
-        if (password.length < 6) { showError('register-error','Password must be at least 6 characters.'); return; }
+        const fullname  = document.getElementById('register-fullname').value.trim();
+        const username  = document.getElementById('register-username').value.trim();
+        const password  = document.getElementById('register-password').value;
+        const confirm   = document.getElementById('register-confirm').value;
+
+        if (!fullname || !username || !password || !confirm) {
+          showError('register-error', 'Please fill in all fields.');
+          return;
+        }
+        if (password !== confirm) {
+          showError('register-error', 'Passwords do not match.');
+          return;
+        }
+        if (password.length < 6) {
+          showError('register-error', 'Password must be at least 6 characters.');
+          return;
+        }
+
         const users = getUsers();
-        if (users.find(u => u.username === username)) { showError('register-error','Username already exists.'); return; }
+        if (users.find(u => u.username === username)) {
+          showError('register-error', 'Username already exists.');
+          return;
+        }
+
         users.push({ fullname, username, password });
         saveUsers(users);
+
         document.getElementById('register-success').classList.remove('hidden');
         document.getElementById('register-error').classList.add('hidden');
-        ['register-fullname','register-username','register-password','register-confirm'].forEach(id => document.getElementById(id).value = '');
+
+        // Clear fields
+        ['register-fullname','register-username','register-password','register-confirm']
+          .forEach(id => document.getElementById(id).value = '');
+
+        // Switch to login after 1.5s
         setTimeout(() => showTab('login'), 1500);
       }
 
+      // ── Helper ────────────────────────────────────────────────────
       function showError(id, msg) {
         const el = document.getElementById(id);
         el.textContent = msg;
