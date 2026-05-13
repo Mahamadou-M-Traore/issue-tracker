@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Issue Tracker — My Issues</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="issues-wrapper">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-username" id="sidebar-username">Username</div>
+
+        <div class="sidebar-label">Status</div>
+        <div class="sidebar-filter active" onclick="filterStatus('all')" id="filter-all">
+          All <span class="filter-count" id="count-all">0</span>
+        </div>
+        <div class="sidebar-filter" onclick="filterStatus('open')" id="filter-open">
+          Open <span class="filter-count" id="count-open">0</span>
+        </div>
+        <div class="sidebar-filter" onclick="filterStatus('in-progress')" id="filter-progress">
+          In Progress <span class="filter-count" id="count-progress">0</span>
+        </div>
+        <div class="sidebar-filter" onclick="filterStatus('closed')" id="filter-closed">
+          Closed <span class="filter-count" id="count-closed">0</span>
+        </div>
+
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main-content">
+
+        <!-- Priority tabs -->
+        <div class="priority-tabs">
+          <button class="priority-tab active" onclick="filterPriority('all')"    id="ptab-all">All</button>
+          <button class="priority-tab"        onclick="filterPriority('high')"   id="ptab-high">High</button>
+          <button class="priority-tab"        onclick="filterPriority('medium')" id="ptab-medium">Medium</button>
+          <button class="priority-tab"        onclick="filterPriority('low')"    id="ptab-low">Low</button>
+        </div>
+
+        <!-- Issues grid -->
+        <div class="issues-grid" id="issues-grid">
+          <!-- cards injected by JS -->
+        </div>
+
+      </main>
+
+      <!-- Add issue button -->
+      <button class="btn-add" title="Add issue">+</button>
+
+    </div>
+
+    <script>
+      // ── Auth guard ────────────────────────────────────────────────
+      const currentUser = JSON.parse(localStorage.getItem('it_current_user') || 'null');
+      if (!currentUser) { window.location.href = 'index.html'; }
+
+      document.getElementById('sidebar-username').textContent = currentUser.fullname || currentUser.username;
+
+      // ── Mock issues data ──────────────────────────────────────────
+      const mockIssues = [
+        { id:1, title:'Login button not working', description:'Users cannot log in on Safari browser.', status:'open',        priority:'high',   created:'14/4/2026' },
+        { id:2, title:'Dashboard slow to load',   description:'Dashboard takes more than 5 seconds.',  status:'in-progress', priority:'medium', created:'10/4/2026' },
+        { id:3, title:'Fix typo in header',        description:'There is a spelling mistake in the nav.',status:'closed',      priority:'low',    created:'11/4/2026' },
+        { id:4, title:'API returns 500 error',     description:'POST /issues fails with 500.',          status:'open',        priority:'high',   created:'14/4/2026' },
+        { id:5, title:'Update README file',        description:'README is outdated and missing steps.', status:'closed',      priority:'medium', created:'9/4/2026'  },
+      ];
+
+      let activeStatus   = 'all';
+      let activePriority = 'all';
+
+      // ── Render ────────────────────────────────────────────────────
+      function render() {
+        const grid = document.getElementById('issues-grid');
+        const filtered = mockIssues.filter(i => {
+          const statusOk   = activeStatus   === 'all' || i.status   === activeStatus;
+          const priorityOk = activePriority === 'all' || i.priority === activePriority;
+          return statusOk && priorityOk;
+        });
+
+        grid.innerHTML = filtered.length === 0
+          ? '<p style="color:#fff;opacity:0.7">No issues found.</p>'
+          : filtered.map(issue => `
+            <div class="issue-card">
+              <div class="issue-card-title">${issue.title}</div>
+              <div class="issue-card-desc">${issue.description}</div>
+              <div class="issue-card-meta">created : ${issue.created}</div>
+              <div class="issue-card-footer">
+                <span class="priority-dot dot-${issue.priority}"></span>
+                <span class="status-badge status-${issue.status}">
+                  ${issue.status === 'in-progress' ? 'In Progress' : issue.status.charAt(0).toUpperCase() + issue.status.slice(1)}
+                </span>
+              </div>
+            </div>`).join('');
+
+        updateCounts();
+      }
+
+      // ── Counts ────────────────────────────────────────────────────
+      function updateCounts() {
+        document.getElementById('count-all').textContent      = mockIssues.length;
+        document.getElementById('count-open').textContent     = mockIssues.filter(i=>i.status==='open').length;
+        document.getElementById('count-progress').textContent = mockIssues.filter(i=>i.status==='in-progress').length;
+        document.getElementById('count-closed').textContent   = mockIssues.filter(i=>i.status==='closed').length;
+      }
+
+      // ── Filter by status ──────────────────────────────────────────
+      function filterStatus(status) {
+        activeStatus = status;
+        ['all','open','progress','closed'].forEach(s => {
+          document.getElementById('filter-'+s)?.classList.remove('active');
+        });
+        const map = { all:'filter-all', open:'filter-open', 'in-progress':'filter-progress', closed:'filter-closed' };
+        document.getElementById(map[status] || 'filter-all')?.classList.add('active');
+        render();
+      }
+
+      // ── Filter by priority ────────────────────────────────────────
+      function filterPriority(priority) {
+        activePriority = priority;
+        ['all','high','medium','low'].forEach(p => {
+          document.getElementById('ptab-'+p)?.classList.remove('active');
+        });
+        document.getElementById('ptab-'+priority)?.classList.add('active');
+        render();
+      }
+
+      // ── Logout ────────────────────────────────────────────────────
+      function handleLogout() {
+        localStorage.removeItem('it_current_user');
+        window.location.href = 'index.html';
+      }
+
+      // ── Init ──────────────────────────────────────────────────────
+      render();
+    </script>
+  </body>
+</html>
