@@ -114,45 +114,52 @@ Rules:
 
 # Database Structure
 
-The application requires a PostgreSQL database with two tables: `users` and `issues`.
+The application uses PostgreSQL and requires two tables: `users` and `issues`.
 
-The database must have the `pgcrypto` extension enabled because UUID values are generated using `gen_random_uuid()`.
+The PostgreSQL `pgcrypto` extension must be enabled because the application relies on `gen_random_uuid()` for generating public UUID identifiers.
+
+The API uses `public_id` values for all external lookups and relationships instead of numeric primary keys.
 
 ## The `users` table must contain:
 
--   a unique `public_id` UUID
+-   a sequential numeric primary key `id`
+-   a unique UUID `public_id`
 -   a unique `username`
 -   `password_hash`
 -   `role`
 -   `full_name`
 -   `created_at`
 
-### Valid user roles are:
+### Valid user roles:
 
 -   `admin`
 -   `user`
 
 ## The `issues` table must contain:
 
--   a unique `public_id` UUID
+-   a sequential numeric primary key `id`
+-   a unique UUID `public_id`
 -   `title`
--   `description`
+-   nullable `description`
 -   `priority`
 -   `status`
 -   `date_created`
--   `completed_at`
--   `assigned_to`
+-   nullable `completed_at`
+-   nullable `assigned_to`
 
-### Valid issue priorities are:
+###  Valid priorities:
 
 -   `low`
 -   `medium`
 -   `high`
 
-### Valid issue statuses are:
+### Valid statuses:
 
 -   `available`
 -   `in_progress`
 -   `finished`
 
-### `assigned_to` must reference `users.public_id`.
+`assigned_to` must reference `users.public_id`.
+
+### UUIDs and timestamps are expected to be generated automatically by PostgreSQL using default values.
+
