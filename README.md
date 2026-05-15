@@ -64,6 +64,7 @@ Swagger UI allows testing endpoints directly from the browser.
 ## Authentication
 
 Authentication is handled using JWT tokens stored in HTTP-only cookies.
+You need to manually edit your database to have an account with admin role.
 
 Protected routes:
 
@@ -109,3 +110,49 @@ Rules:
 -   Issues must be assigned before progressing.
 -   Finished issues cannot be modified.
 -   Only admins can assign or delete issues.
+
+
+# Database Structure
+
+The application requires a PostgreSQL database with two tables: `users` and `issues`.
+
+The database must have the `pgcrypto` extension enabled because UUID values are generated using `gen_random_uuid()`.
+
+## The `users` table must contain:
+
+-   a unique `public_id` UUID
+-   a unique `username`
+-   `password_hash`
+-   `role`
+-   `full_name`
+-   `created_at`
+
+### Valid user roles are:
+
+-   `admin`
+-   `user`
+
+## The `issues` table must contain:
+
+-   a unique `public_id` UUID
+-   `title`
+-   `description`
+-   `priority`
+-   `status`
+-   `date_created`
+-   `completed_at`
+-   `assigned_to`
+
+### Valid issue priorities are:
+
+-   `low`
+-   `medium`
+-   `high`
+
+### Valid issue statuses are:
+
+-   `available`
+-   `in_progress`
+-   `finished`
+
+### `assigned_to` must reference `users.public_id`.

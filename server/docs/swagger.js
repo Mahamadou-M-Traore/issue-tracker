@@ -13,15 +13,6 @@ export const swaggerSpec = swaggerJSDoc({
         url: 'http://localhost:3000',
       },
     ],
-    components: {
-      securitySchemes: {
-        cookieAuth: {
-          type: 'apiKey',
-          in: 'cookie',
-          name: 'token',
-        },
-      },
-    },
   },
   apis: ['./server/routes/*.js'],
 });
