@@ -9,8 +9,10 @@ export default {
     clean: true,
   },
   plugins: [
-    new HtmlWebpackPlugin({ template: './src/index.html', filename: 'index.html' }),
-    new HtmlWebpackPlugin({ template: './src/issues.html', filename: 'issues.html' }),
+    new HtmlWebpackPlugin({
+      template: './src/index.html',
+      filename: 'index.html',
+    }),
   ],
   module: {
     rules: [

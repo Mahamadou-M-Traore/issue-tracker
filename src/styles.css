@@ -1,328 +1,51 @@
-/* ── Variables ───────────────────────────────────────────────── */
+@import './modern-normalize.css';
+
 :root {
-  --grad-start:  #6ee7d4;
-  --grad-mid:    #89b4e8;
-  --grad-end:    #b9a8e8;
-  --card-bg:     rgba(235, 235, 245, 0.82);
-  --card-radius: 18px;
-  --input-bg:    rgba(255,255,255,0.65);
-  --input-border:rgba(180,170,210,0.5);
-  --btn-bg:      #a89cd4;
-  --btn-hover:   #9184c2;
-  --title-color: #c0392b;
-  --text-color:  #3a3a4a;
-  --tab-active:  #a89cd4;
-  --error-color: #e74c3c;
-  --success-color:#27ae60;
+  line-height: 1.5;
 }
 
-/* ── Reset ───────────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+h1,
+h2,
+h3,
+h4,
+h5,
+figure,
+p,
+ol,
+ul {
+  margin: 0;
+}
 
-/* ── Body / Background ───────────────────────────────────────── */
+ol[role='list'],
+ul[role='list'] {
+  list-style: none;
+  padding-inline: 0;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+}
+
+/*
+* FILE START
+*/
+:root {
+  --grad-start: hsl(171, 100%, 75%);
+  --grad-mid: hsl(213, 67%, 72%);
+  --grad-end: hsl(256, 58%, 78%);
+}
+
 body {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--grad-start) 0%, var(--grad-mid) 50%, var(--grad-end) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--grad-start) 0%,
+    var(--grad-mid) 50%,
+    var(--grad-end) 100%
+  );
   font-family: 'Georgia', serif;
 }
-
-/* ── Auth wrapper ────────────────────────────────────────────── */
-.auth-wrapper {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 24px;
-}
-
-/* ── Card ────────────────────────────────────────────────────── */
-.auth-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: var(--card-radius);
-  padding: 36px 40px 40px;
-  width: 100%;
-  max-width: 340px;
-  box-shadow: 0 8px 32px rgba(100, 80, 180, 0.18);
-}
-
-/* ── Tabs ────────────────────────────────────────────────────── */
-.tabs {
-  display: flex;
-  margin-bottom: 24px;
-  border-bottom: 2px solid rgba(168,156,212,0.3);
-}
-
-.tab {
-  flex: 1;
-  background: none;
-  border: none;
-  padding: 10px 0;
-  font-size: 15px;
-  color: #888;
-  cursor: pointer;
-  transition: color 0.2s;
-  font-family: inherit;
-}
-
-.tab.active {
-  color: var(--tab-active);
-  border-bottom: 2px solid var(--tab-active);
-  margin-bottom: -2px;
-  font-weight: bold;
-}
-
-/* ── Form title ──────────────────────────────────────────────── */
-.form-title {
-  text-align: center;
-  color: var(--title-color);
-  font-size: 26px;
-  font-weight: normal;
-  margin-bottom: 22px;
-  letter-spacing: 0.5px;
-}
-
-/* ── Form group ──────────────────────────────────────────────── */
-.form-group {
-  margin-bottom: 14px;
-}
-
-.form-input {
-  width: 100%;
-  padding: 11px 14px;
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  border-radius: 8px;
-  font-size: 14px;
-  color: var(--text-color);
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  font-family: inherit;
-}
-
-.form-input:focus {
-  border-color: var(--btn-bg);
-  box-shadow: 0 0 0 3px rgba(168,156,212,0.25);
-}
-
-.form-input::placeholder {
-  color: #aaa;
-}
-
-/* ── Button ──────────────────────────────────────────────────── */
-.btn-primary {
-  width: 100%;
-  padding: 11px;
-  background: var(--btn-bg);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  cursor: pointer;
-  margin-top: 6px;
-  transition: background 0.2s, transform 0.1s;
-  font-family: inherit;
-  letter-spacing: 0.3px;
-}
-
-.btn-primary:hover  { background: var(--btn-hover); }
-.btn-primary:active { transform: scale(0.98); }
-
-/* ── Messages ────────────────────────────────────────────────── */
-.error-msg {
-  background: rgba(231,76,60,0.1);
-  color: var(--error-color);
-  border: 1px solid rgba(231,76,60,0.3);
-  border-radius: 7px;
-  padding: 9px 12px;
-  font-size: 13px;
-  margin-bottom: 14px;
-  text-align: center;
-}
-
-.success-msg {
-  background: rgba(39,174,96,0.1);
-  color: var(--success-color);
-  border: 1px solid rgba(39,174,96,0.3);
-  border-radius: 7px;
-  padding: 9px 12px;
-  font-size: 13px;
-  margin-bottom: 14px;
-  text-align: center;
-}
-
-/* ── Issues page ─────────────────────────────────────────────── */
-.issues-wrapper {
-  display: flex;
-  min-height: 100vh;
-  background: linear-gradient(135deg, var(--grad-start) 0%, var(--grad-mid) 50%, var(--grad-end) 100%);
-}
-
-/* Sidebar */
-.sidebar {
-  width: 200px;
-  min-height: 100vh;
-  background: rgba(80,120,100,0.85);
-  backdrop-filter: blur(10px);
-  padding: 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  color: white;
-}
-
-.sidebar-username {
-  font-size: 15px;
-  font-weight: bold;
-  margin-bottom: 8px;
-  color: #e0f7f0;
-}
-
-.sidebar-label {
-  font-size: 12px;
-  color: #b0d8c8;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: 12px;
-}
-
-.sidebar-filter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(255,255,255,0.12);
-  border-radius: 8px;
-  padding: 8px 12px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: background 0.2s;
-}
-.sidebar-filter:hover { background: rgba(255,255,255,0.2); }
-.sidebar-filter.active { background: rgba(255,255,255,0.25); font-weight: bold; }
-
-.filter-count {
-  background: rgba(255,255,255,0.3);
-  border-radius: 50%;
-  width: 22px; height: 22px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px;
-}
-
-.btn-logout {
-  margin-top: auto;
-  background: rgba(255,255,255,0.15);
-  color: white;
-  border: 1px solid rgba(255,255,255,0.3);
-  border-radius: 8px;
-  padding: 9px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: background 0.2s;
-  font-family: inherit;
-}
-.btn-logout:hover { background: rgba(255,255,255,0.25); }
-
-/* Main content */
-.main-content {
-  flex: 1;
-  padding: 24px;
-  overflow-y: auto;
-}
-
-/* Priority tabs */
-.priority-tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 20px;
-  background: rgba(60,80,100,0.6);
-  border-radius: 10px;
-  padding: 4px;
-}
-
-.priority-tab {
-  flex: 1;
-  padding: 9px;
-  background: none;
-  border: none;
-  color: #ccc;
-  border-radius: 7px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: background 0.2s, color 0.2s;
-  font-family: inherit;
-}
-.priority-tab.active { background: rgba(80,100,120,0.8); color: white; font-weight: bold; }
-
-/* Issue grid */
-.issues-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-/* Issue card */
-.issue-card {
-  background: rgba(200,200,215,0.75);
-  backdrop-filter: blur(8px);
-  border-radius: 12px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 160px;
-  box-shadow: 0 2px 12px rgba(80,60,140,0.1);
-}
-
-.issue-card-title { font-size: 15px; font-weight: bold; color: #2a2a3a; }
-.issue-card-desc  { font-size: 13px; color: #555; flex: 1; }
-.issue-card-meta  { font-size: 11px; color: #888; }
-
-.issue-card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 4px;
-}
-
-.priority-dot {
-  width: 12px; height: 12px;
-  border-radius: 50%;
-  display: inline-block;
-}
-.dot-high   { background: #e74c3c; }
-.dot-medium { background: #f1c40f; }
-.dot-low    { background: #2ecc71; }
-
-.status-badge {
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 0.5px;
-}
-.status-open        { color: #e74c3c; }
-.status-in-progress { color: #f39c12; }
-.status-closed      { color: #2ecc71; }
-
-/* Add button */
-.btn-add {
-  position: fixed;
-  bottom: 28px;
-  left: 230px;
-  width: 48px; height: 48px;
-  border-radius: 50%;
-  background: rgba(80,120,100,0.9);
-  color: white;
-  border: none;
-  font-size: 28px;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.2s, transform 0.1s;
-}
-.btn-add:hover  { background: rgba(60,100,80,0.95); }
-.btn-add:active { transform: scale(0.95); }
-
-/* ── Utility ──────────────────────────────────────────────────── */
-.hidden { display: none !important; }
