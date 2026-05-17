@@ -5,8 +5,8 @@ import {
   registerRequest,
   logoutRequest,
 } from './api/auth.api.js';
-import { getIssuesRequest } from './api/issues.api.js';
-import { getUsersRequest } from './api/users.api.js';
+//import { getIssuesRequest } from './api/issues.api.js';
+//import { getUsersRequest } from './api/users.api.js';
 import {
   createDashboardLayout,
   createAdminModal,
@@ -68,7 +68,11 @@ function setupLoginListeners() {
  * priority tabs: { #all/high/medium/low + PriorityTab }
  * #issuesSection for adding issue cards via createIssueCard
  */
-function setupDashboardListeners() {}
+function setupDashboardListeners() {
+  // temp
+  handleLogout();
+}
+
 async function handleLogout() {
   await logoutRequest();
 
