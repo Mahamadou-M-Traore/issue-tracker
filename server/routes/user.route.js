@@ -7,7 +7,7 @@ const router = Router();
 
 /**
  * @openapi
- * /user/profile:
+ * /users/profile:
  *   get:
  *     summary: Get current authenticated user profile
  *     description: Returns decoded JWT user information. Requires authentication cookie.
