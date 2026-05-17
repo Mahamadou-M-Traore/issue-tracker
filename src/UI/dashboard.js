@@ -27,19 +27,37 @@ function createSidebar() {
   userSection.appendChild(userFullName);
   userSection.appendChild(userRole);
 
-  // status header
-  const statusHeader = document.createElement('div');
-  statusHeader.id = 'statusHeader';
+  // status
+  const statusSection = document.createElement('div');
+  statusSection.id = 'statusSection';
 
   const statusTitle = document.createElement('h3');
   statusTitle.textContent = 'Status';
 
-  const assignedToggle = document.createElement('button');
-  assignedToggle.id = 'assignedToggle';
-  assignedToggle.textContent = 'My Issues';
+  //////// Toggle
+  const toggleDiv = document.createElement('div');
+  toggleDiv.id = 'toggleContainer';
+
+  const toggle = document.createElement('input');
+  toggle.id = 'assignedToggle';
+  toggle.type = 'checkbox';
+  toggle.name = 'myIssues';
+
+  const toggleLabel = document.createElement('label');
+  toggleLabel.textContent = 'My Issues';
+  toggleLabel.htmlFor = 'assignedToggle';
+
+  toggleDiv.appendChild(toggleLabel);
+  toggleDiv.appendChild(toggle);
+
+  //////////
+  const statusHeader = document.createElement('dv');
+  statusHeader.id = 'statusHeader';
 
   statusHeader.appendChild(statusTitle);
-  statusHeader.appendChild(assignedToggle);
+  statusHeader.appendChild(toggleDiv);
+
+  statusSection.appendChild(statusHeader);
 
   // filters
   const statusFilters = document.createElement('div');
@@ -55,6 +73,8 @@ function createSidebar() {
   statusFilters.appendChild(
     createStatusFilterButton('Finished', 'finishedIssuesFilter')
   );
+
+  statusSection.appendChild(statusFilters);
 
   // bottom buttons
   const sidebarActions = document.createElement('div');
@@ -72,8 +92,7 @@ function createSidebar() {
   sidebarActions.appendChild(logoutButton);
 
   sidebar.appendChild(userSection);
-  sidebar.appendChild(statusHeader);
-  sidebar.appendChild(statusFilters);
+  sidebar.appendChild(statusSection);
   sidebar.appendChild(sidebarActions);
 
   return sidebar;
@@ -99,13 +118,13 @@ function createStatusFilterButton(label, id) {
 }
 
 function createDashboardContent() {
-  const dashboardContent = document.createElement('section');
+  const dashboardContent = document.createElement('div');
   dashboardContent.id = 'dashboardContent';
 
   dashboardContent.appendChild(createPriorityTabs());
 
-  const issuesSection = document.createElement('section');
-  issuesSection.id = 'issuesSection';
+  const issuesSection = document.createElement('div');
+  issuesSection.id = 'issues';
   dashboardContent.appendChild(issuesSection);
 
   return dashboardContent;
