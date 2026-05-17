@@ -88,8 +88,8 @@ function createSidebar() {
   logoutButton.id = 'logoutButton';
   logoutButton.textContent = 'Logout';
 
-  sidebarActions.appendChild(addIssueButton);
   sidebarActions.appendChild(logoutButton);
+  sidebarActions.appendChild(addIssueButton);
 
   sidebar.appendChild(userSection);
   sidebar.appendChild(statusSection);
