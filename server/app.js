@@ -7,7 +7,7 @@ import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './docs/swagger.js';
 
 import authRoutes from './routes/auth.route.js';
-import userRoutes from './routes/user.route.js';
+import userRoutes from './routes/users.route.js';
 import issueRoutes from './routes/issues.route.js';
 import healthRoutes from './routes/health.route.js';
 
