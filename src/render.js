@@ -15,17 +15,32 @@ async function loadDashboardData() {
 function renderDashboard() {
   document.querySelector('#userFullName').textContent = state.user.fullName;
   document.querySelector('#userRole').textContent = state.user.role;
-  updateIssues();
+
+  updateFilters();
 }
 
-function updateIssues() {
-  sortIssues();
+function updateFilters() {
+  const priorityFilters = state.filters.priority;
+  document.querySelectorAll('.priorityTab').forEach((node) => {
+    if (priorityFilters.includes(`${node.id.replace('PriorityTab', '')}`))
+      node.classList.add('active');
+    else node.classList.remove('active');
+  });
+
+  const statusFilters = state.filters.status;
+  document.querySelectorAll('.statusFilter').forEach((node) => {
+    if (statusFilters.includes(`${node.id.replace('IssuesFilter', '')}`))
+      node.classList.add('active');
+    else node.classList.remove('active');
+  });
+
+  updateIssues();
 }
-function sortIssues() {}
+function updateIssues() {}
 
 function toggleIssues(event) {
   state.filters.assignedOnly = event.currentTarget.checked;
-  updateIssues();
+  updateFilters();
 }
 
 function selectStatus(event) {
@@ -45,7 +60,7 @@ function selectStatus(event) {
     }
   }
 
-  updateIssues();
+  updateFilters();
 }
 
 function selectPriority(event) {
@@ -63,15 +78,12 @@ function selectPriority(event) {
       if (filters.priority.length === 0) filters.priority.push('all');
     }
   }
-
-  updateIssues();
+  updateFilters();
 }
 
 export {
   loadDashboardData,
   renderDashboard,
-  updateIssues,
-  sortIssues,
   toggleIssues,
   selectStatus,
   selectPriority,
