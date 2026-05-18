@@ -17,7 +17,8 @@ import {
   renderDashboard,
   loadDashboardData,
   toggleIssues,
-  selectButton,
+  selectStatus,
+  selectPriority,
 } from './render.js';
 
 // Setup Event Listeners for login page
@@ -82,8 +83,12 @@ function setupDashboardListeners() {
     .addEventListener('input', toggleIssues);
 
   document
-    .querySelectorAll('.priorityTab, .statusFilter')
-    .forEach((node) => node.addEventListener('click', selectButton));
+    .querySelector('.priorityTab')
+    .addEventListener('click', selectPriority);
+
+  document
+    .querySelector('.statusFilter')
+    .addEventListener('click', selectStatus);
 
   document
     .querySelector('#issueForm')
