@@ -4,22 +4,16 @@ import {
   loginRequest,
   registerRequest,
   logoutRequest,
-  getProfileRequest,
 } from './api/auth.api.js';
-import { createIssueRequest } from './api/issues.api.js';
+//import { getIssuesRequest } from './api/issues.api.js';
+//import { getUsersRequest } from './api/users.api.js';
 import {
   createDashboardLayout,
   createAdminModal,
   createUserModal,
 } from './UI/dashboard.js';
 import { createLoginLayout, switchToLogin } from './UI/login.js';
-import {
-  renderDashboard,
-  loadDashboardData,
-  toggleIssues,
-  selectStatus,
-  selectPriority,
-} from './render.js';
+import { renderDashboard } from './render.js';
 
 // Setup Event Listeners for login page
 async function validateLogin(event) {
@@ -33,12 +27,8 @@ async function validateLogin(event) {
   const result = await loginRequest(data);
 
   if (result.success) {
-    state.user = {
-      publicId: result.publicId,
-      fullName: result.fullName,
-      role: result.role,
-    };
-    await loadDashboardData();
+    state.user = result.user;
+    //await loadDashboardData();
     showDashboard();
   } else alert(result.error);
 }
@@ -71,43 +61,16 @@ function setupLoginListeners() {
 
 // Setup Event for Dashboard Page
 /**
+ * status filter buttons { #all/available/inProgress/finished + IssuesFilter }
+ * their counters need to be updated as well { filterButtonID + Counter }
+ * user info in #userFullName and #userRole
+ * assignedToggle
+ * priority tabs: { #all/high/medium/low + PriorityTab }
  * #issuesSection for adding issue cards via createIssueCard
  */
 function setupDashboardListeners() {
-  document
-    .querySelector('#logoutButton')
-    .addEventListener('click', handleLogout);
-
-  document
-    .querySelector('#assignedToggle')
-    .addEventListener('input', toggleIssues);
-
-  document
-    .querySelectorAll('.priorityTab')
-    .forEach((node) => node.addEventListener('click', selectPriority));
-
-  document
-    .querySelectorAll('.statusFilter')
-    .forEach((node) => node.addEventListener('click', selectStatus));
-
-  document
-    .querySelector('#issueForm')
-    .addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const form = event.target;
-      const formData = new FormData(form);
-      const data = {
-        title: formData.get('title'),
-        description: formData.get('description'),
-        priority: formData.get('priority'),
-      };
-      const result = await createIssueRequest(data);
-      if (!result.success) alert(result.error || 'Issue Creation Failed');
-      else {
-        await loadDashboardData();
-        event.target.closest('#issueModalOverlay').classList.add('hidden');
-      }
-    });
+  // temp
+  handleLogout();
 }
 
 async function handleLogout() {
@@ -122,6 +85,7 @@ async function handleLogout() {
 
 // SHOW PAGES FUNCTIONS
 function showLogin() {
+  // Clear Cookie
   const body = document.querySelector('body');
   body.innerHTML = '';
   body.appendChild(createLoginLayout());
@@ -139,31 +103,39 @@ function showDashboard() {
 
   body.appendChild(dashboard);
 
-  // ORDER IS IMPORTANT
   renderDashboard();
   setupDashboardListeners();
 }
 
 // INIT
 async function init() {
+  state.user = {
+    role: 'admin',
+    fullName: 'adminington',
+    publicId: 1,
+  };
+  showDashboard();
+  /*
   try {
     const result = await getProfileRequest();
+
     if (!result.success) {
       showLogin();
       return;
     }
 
-    state.user = {
-      publicId: result.user.publicId,
-      fullName: result.user.fullName,
-      role: result.user.role,
-    };
+    state.user = result.user;
+
     await loadDashboardData();
+
     showDashboard();
   } catch (error) {
     console.error(error);
+
     showLogin();
   }
+  */
 }
 
 init();
+//showLogin();

@@ -64,7 +64,6 @@ export async function login(req, res) {
     return res.status(200).json({
       success: true,
       publicId: result.publicId,
-      fullName: result.fullName,
       role: result.role,
     });
   } catch (err) {

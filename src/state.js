@@ -4,8 +4,8 @@ const state = {
   users: [],
   issues: [],
   filters: {
-    status: ['all'],
-    priority: ['all'],
+    status: 'all',
+    priority: 'all',
     assignedOnly: false,
   },
 };

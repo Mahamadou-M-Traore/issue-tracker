@@ -3,7 +3,7 @@ import { env } from '../config/env.js';
 
 const pool = new Pool({
   connectionString: env.databaseUrl,
-  ssl: true,
+  ssl: false,
 });
 
 export default pool;
