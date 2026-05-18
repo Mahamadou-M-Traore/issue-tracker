@@ -45,6 +45,7 @@ export async function loginUser({ username, password }) {
   const token = jwt.sign(
     {
       userId: user.public_id,
+      fullName: user.full_name,
       role: user.role,
     },
     env.jwtSecret,

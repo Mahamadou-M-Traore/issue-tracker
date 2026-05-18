@@ -4,16 +4,15 @@ import {
   loginRequest,
   registerRequest,
   logoutRequest,
+  getProfileRequest,
 } from './api/auth.api.js';
-//import { getIssuesRequest } from './api/issues.api.js';
-//import { getUsersRequest } from './api/users.api.js';
 import {
   createDashboardLayout,
   createAdminModal,
   createUserModal,
 } from './UI/dashboard.js';
 import { createLoginLayout, switchToLogin } from './UI/login.js';
-import { renderDashboard } from './render.js';
+import { renderDashboard, loadDashboardData } from './render.js';
 
 // Setup Event Listeners for login page
 async function validateLogin(event) {
@@ -27,8 +26,12 @@ async function validateLogin(event) {
   const result = await loginRequest(data);
 
   if (result.success) {
-    state.user = result.user;
-    //await loadDashboardData();
+    state.user = {
+      publicId: result.publicId,
+      fullName: result.fullName,
+      role: result.role,
+    };
+    await loadDashboardData();
     showDashboard();
   } else alert(result.error);
 }
@@ -69,8 +72,9 @@ function setupLoginListeners() {
  * #issuesSection for adding issue cards via createIssueCard
  */
 function setupDashboardListeners() {
-  // temp
-  handleLogout();
+  document
+    .querySelector('#logoutButton')
+    .addEventListener('click', handleLogout);
 }
 
 async function handleLogout() {
@@ -109,32 +113,24 @@ function showDashboard() {
 
 // INIT
 async function init() {
-  state.user = {
-    role: 'admin',
-    fullName: 'adminington',
-    publicId: 1,
-  };
-  showDashboard();
-  /*
   try {
     const result = await getProfileRequest();
-
     if (!result.success) {
       showLogin();
       return;
     }
 
-    state.user = result.user;
-
+    state.user = {
+      publicId: result.publicId,
+      fullName: result.fullName,
+      role: result.role,
+    };
     await loadDashboardData();
-
     showDashboard();
   } catch (error) {
     console.error(error);
-
     showLogin();
   }
-  */
 }
 
 init();
