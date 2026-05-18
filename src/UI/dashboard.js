@@ -331,7 +331,7 @@ function createIssueModal() {
   closeIssueModalButton.id = 'closeIssueModalButton';
   closeIssueModalButton.textContent = 'Cancel';
   closeIssueModalButton.addEventListener('click', () =>
-    document.querySelector('#issueModalOverlay').classList.remove('hidden')
+    document.querySelector('#issueModalOverlay').classList.add('hidden')
   );
 
   issueModalButtons.appendChild(createIssueButton);
