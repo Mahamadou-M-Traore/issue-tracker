@@ -6,13 +6,19 @@ import {
   logoutRequest,
   getProfileRequest,
 } from './api/auth.api.js';
+import { createIssueRequest } from './api/issues.api.js';
 import {
   createDashboardLayout,
   createAdminModal,
   createUserModal,
 } from './UI/dashboard.js';
 import { createLoginLayout, switchToLogin } from './UI/login.js';
-import { renderDashboard, loadDashboardData } from './render.js';
+import {
+  renderDashboard,
+  loadDashboardData,
+  toggleIssues,
+  selectButton,
+} from './render.js';
 
 // Setup Event Listeners for login page
 async function validateLogin(event) {
@@ -64,17 +70,39 @@ function setupLoginListeners() {
 
 // Setup Event for Dashboard Page
 /**
- * status filter buttons { #all/available/inProgress/finished + IssuesFilter }
- * their counters need to be updated as well { filterButtonID + Counter }
- * user info in #userFullName and #userRole
- * assignedToggle
- * priority tabs: { #all/high/medium/low + PriorityTab }
  * #issuesSection for adding issue cards via createIssueCard
  */
 function setupDashboardListeners() {
   document
     .querySelector('#logoutButton')
     .addEventListener('click', handleLogout);
+
+  document
+    .querySelector('#assignedToggle')
+    .addEventListener('input', toggleIssues);
+
+  document
+    .querySelectorAll('.priorityTab, .statusFilter')
+    .forEach((node) => node.addEventListener('click', selectButton));
+
+  document
+    .querySelector('#issueForm')
+    .addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const formData = new FormData(form);
+      const data = {
+        title: formData.get('title'),
+        description: formData.get('description'),
+        priority: formData.get('priority'),
+      };
+      const result = await createIssueRequest(data);
+      if (!result.success) alert(result.error || 'Issue Creation Failed');
+      else {
+        await loadDashboardData();
+        event.target.closest('#issueModalOverlay').classList.add('hidden');
+      }
+    });
 }
 
 async function handleLogout() {
@@ -89,7 +117,6 @@ async function handleLogout() {
 
 // SHOW PAGES FUNCTIONS
 function showLogin() {
-  // Clear Cookie
   const body = document.querySelector('body');
   body.innerHTML = '';
   body.appendChild(createLoginLayout());
@@ -107,6 +134,7 @@ function showDashboard() {
 
   body.appendChild(dashboard);
 
+  // ORDER IS IMPORTANT
   renderDashboard();
   setupDashboardListeners();
 }
@@ -134,4 +162,3 @@ async function init() {
 }
 
 init();
-//showLogin();

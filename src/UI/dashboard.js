@@ -83,6 +83,10 @@ function createSidebar() {
   const addIssueButton = document.createElement('button');
   addIssueButton.id = 'addIssueButton';
   addIssueButton.textContent = '+';
+  addIssueButton.addEventListener('click', () => {
+    const modal = document.querySelector('#issueModalOverlay');
+    modal.classList.toggle('hidden');
+  });
 
   const logoutButton = document.createElement('button');
   logoutButton.id = 'logoutButton';
@@ -258,7 +262,6 @@ function createIssueModal() {
 
   const titleLabel = document.createElement('label');
   titleLabel.htmlFor = 'issueTitle';
-
   titleLabel.textContent = 'Issue Title *:';
 
   const titleInput = document.createElement('input');
@@ -327,6 +330,9 @@ function createIssueModal() {
   closeIssueModalButton.type = 'button';
   closeIssueModalButton.id = 'closeIssueModalButton';
   closeIssueModalButton.textContent = 'Cancel';
+  closeIssueModalButton.addEventListener('click', () =>
+    document.querySelector('#issueModalOverlay').classList.remove('hidden')
+  );
 
   issueModalButtons.appendChild(createIssueButton);
   issueModalButtons.appendChild(closeIssueModalButton);
