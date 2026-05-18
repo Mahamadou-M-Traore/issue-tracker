@@ -9,7 +9,10 @@ function renderDashboard() {}
 function updateIssues() {}
 function sortIssues() {}
 
-function toggleIssues(event) {}
+function toggleIssues(event) {
+  state.filters.assignedOnly = event.currentTarget.checked;
+  updateIssues();
+}
 
 function selectStatus(event) {
   const filter = event.currentTarget.id.replace('IssuesFilter', '');
