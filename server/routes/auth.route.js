@@ -79,6 +79,8 @@ router.post('/register', register);
  *                   example: true
  *                 publicId:
  *                   type: string
+ *                 fullName:
+ *                   type: string
  *                 role:
  *                   type: string
  *       400:
