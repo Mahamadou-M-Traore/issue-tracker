@@ -154,9 +154,9 @@ async function init() {
     }
 
     state.user = {
-      publicId: result.publicId,
-      fullName: result.fullName,
-      role: result.role,
+      publicId: result.user.publicId,
+      fullName: result.user.fullName,
+      role: result.user.role,
     };
     await loadDashboardData();
     showDashboard();

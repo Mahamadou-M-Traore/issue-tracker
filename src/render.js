@@ -2,11 +2,25 @@ import { state } from './state.js';
 import { getIssuesRequest } from './api/issues.api.js';
 import { getUsersRequest } from './api/users.api.js';
 
-async function loadDashboardData() {}
+async function loadDashboardData() {
+  state.users = getUsersRequest();
+  state.issues = getIssuesRequest();
+  state.filters = {
+    status: ['all'],
+    priority: ['all'],
+    assignedOnly: false,
+  };
+}
 
-function renderDashboard() {}
+function renderDashboard() {
+  document.querySelector('#userFullName').textContent = state.user.fullName;
+  document.querySelector('#userRole').textContent = state.user.role;
+  updateIssues();
+}
 
-function updateIssues() {}
+function updateIssues() {
+  sortIssues();
+}
 function sortIssues() {}
 
 function toggleIssues(event) {
