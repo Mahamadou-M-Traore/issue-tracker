@@ -13,12 +13,12 @@
 
 // ── Mock ALL dependencies ────────────────────────────────────
 jest.mock('../../repositories/issues.repository.js', () => ({
-  createIssue:          jest.fn(),
-  findAllIssues:        jest.fn(),
-  findIssueByPublicId:  jest.fn(),
-  updateIssueStatus:    jest.fn(),
-  assignIssue:          jest.fn(),
-  deleteIssue:          jest.fn(),
+  createIssue: jest.fn(),
+  findAllIssues: jest.fn(),
+  findIssueByPublicId: jest.fn(),
+  updateIssueStatus: jest.fn(),
+  assignIssue: jest.fn(),
+  deleteIssue: jest.fn(),
 }));
 
 jest.mock('../../repositories/auth.repository.js', () => ({
@@ -27,7 +27,7 @@ jest.mock('../../repositories/auth.repository.js', () => ({
 
 // ── Imports (after mocks) ─────────────────────────────────────
 import * as issueRepo from '../../repositories/issues.repository.js';
-import * as authRepo  from '../../repositories/auth.repository.js';
+import * as authRepo from '../../repositories/auth.repository.js';
 import {
   createIssueService,
   getAllIssuesService,
@@ -41,20 +41,20 @@ beforeEach(() => jest.clearAllMocks());
 
 // ── Shared mock data ─────────────────────────────────────────
 const MOCK_ISSUE = {
-  public_id:    'issue-uuid-001',
-  title:        'Test Issue',
-  description:  'A test issue',
-  priority:     'medium',
-  status:       'available',
-  assigned_to:  null,
+  public_id: 'issue-uuid-001',
+  title: 'Test Issue',
+  description: 'A test issue',
+  priority: 'medium',
+  status: 'available',
+  assigned_to: null,
   date_created: '2026-05-18T10:00:00Z',
   completed_at: null,
 };
 
 const MOCK_USER = {
   public_id: 'user-uuid-001',
-  username:  'alice',
-  role:      'user',
+  username: 'alice',
+  role: 'user',
 };
 
 // ============================================================
@@ -62,7 +62,6 @@ const MOCK_USER = {
 // ============================================================
 
 describe('createIssueService() — FR-UC-03, FR-ST-07', () => {
-
   describe('valid input (happy path)', () => {
     it('returns success: true with the created issue', async () => {
       issueRepo.createIssue.mockResolvedValue(MOCK_ISSUE);
@@ -135,7 +134,15 @@ describe('createIssueService() — FR-UC-03, FR-ST-07', () => {
   });
 
   describe('invalid priority — FR-ST-07', () => {
-    const invalidPriorities = ['critical', 'urgent', 'HIGH', 'MEDIUM', '', null, undefined];
+    const invalidPriorities = [
+      'critical',
+      'urgent',
+      'HIGH',
+      'MEDIUM',
+      '',
+      null,
+      undefined,
+    ];
 
     invalidPriorities.forEach((priority) => {
       it(`returns error "Invalid priority" for priority: ${JSON.stringify(priority)}`, async () => {
@@ -151,7 +158,11 @@ describe('createIssueService() — FR-UC-03, FR-ST-07', () => {
     });
 
     it('does NOT call the repository when priority is invalid', async () => {
-      await createIssueService({ title: 'T', description: '', priority: 'extreme' });
+      await createIssueService({
+        title: 'T',
+        description: '',
+        priority: 'extreme',
+      });
       expect(issueRepo.createIssue).not.toHaveBeenCalled();
     });
   });
@@ -217,7 +228,9 @@ describe('getIssueByIdService() — FR-UC-11', () => {
 
     await getIssueByIdService('issue-uuid-001');
 
-    expect(issueRepo.findIssueByPublicId).toHaveBeenCalledWith('issue-uuid-001');
+    expect(issueRepo.findIssueByPublicId).toHaveBeenCalledWith(
+      'issue-uuid-001'
+    );
   });
 });
 
@@ -226,7 +239,6 @@ describe('getIssueByIdService() — FR-UC-11', () => {
 // ============================================================
 
 describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
-
   describe('invalid status string', () => {
     const invalidStatuses = ['open', 'closed', 'done', 'pending', '', null];
 
@@ -259,7 +271,8 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
   describe('finished issue is immutable — FR-SC-06', () => {
     it('returns "Finished issues cannot be modified"', async () => {
       issueRepo.findIssueByPublicId.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'finished',
+        ...MOCK_ISSUE,
+        status: 'finished',
       });
 
       const result = await updateStatusService('issue-uuid-001', 'in_progress');
@@ -272,31 +285,41 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
   describe('invalid transitions — FR-SC-06', () => {
     it('rejects available → finished (skipping in_progress)', async () => {
       issueRepo.findIssueByPublicId.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'available', assigned_to: 'user-uuid-001',
+        ...MOCK_ISSUE,
+        status: 'available',
+        assigned_to: 'user-uuid-001',
       });
 
       const result = await updateStatusService('issue-uuid-001', 'finished');
 
       expect(result.success).toBe(false);
-      expect(result.error).toMatch(/Cannot transition from available to finished/);
+      expect(result.error).toMatch(
+        /Cannot transition from available to finished/
+      );
     });
 
     it('rejects in_progress → available (backward transition)', async () => {
       issueRepo.findIssueByPublicId.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'in_progress', assigned_to: 'user-uuid-001',
+        ...MOCK_ISSUE,
+        status: 'in_progress',
+        assigned_to: 'user-uuid-001',
       });
 
       const result = await updateStatusService('issue-uuid-001', 'available');
 
       expect(result.success).toBe(false);
-      expect(result.error).toMatch(/Cannot transition from in_progress to available/);
+      expect(result.error).toMatch(
+        /Cannot transition from in_progress to available/
+      );
     });
   });
 
   describe('unassigned issue cannot advance — FR-UC-04', () => {
     it('returns "Issue must be assigned first" for available → in_progress without assignment', async () => {
       issueRepo.findIssueByPublicId.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'available', assigned_to: null,
+        ...MOCK_ISSUE,
+        status: 'available',
+        assigned_to: null,
       });
 
       const result = await updateStatusService('issue-uuid-001', 'in_progress');
@@ -309,10 +332,13 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
   describe('valid transitions (happy path) — FR-SC-06', () => {
     it('allows available → in_progress when issue is assigned', async () => {
       issueRepo.findIssueByPublicId.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'available', assigned_to: 'user-uuid-001',
+        ...MOCK_ISSUE,
+        status: 'available',
+        assigned_to: 'user-uuid-001',
       });
       issueRepo.updateIssueStatus.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'in_progress',
+        ...MOCK_ISSUE,
+        status: 'in_progress',
       });
 
       const result = await updateStatusService('issue-uuid-001', 'in_progress');
@@ -323,11 +349,13 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
 
     it('allows in_progress → finished', async () => {
       issueRepo.findIssueByPublicId.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'in_progress', assigned_to: 'user-uuid-001',
+        ...MOCK_ISSUE,
+        status: 'in_progress',
+        assigned_to: 'user-uuid-001',
       });
       issueRepo.updateIssueStatus.mockResolvedValue({
         ...MOCK_ISSUE,
-        status:       'finished',
+        status: 'finished',
         completed_at: '2026-05-18T12:00:00Z',
       });
 
@@ -339,13 +367,21 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
 
     it('calls updateIssueStatus with the correct publicId and new status', async () => {
       issueRepo.findIssueByPublicId.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'available', assigned_to: 'user-uuid-001',
+        ...MOCK_ISSUE,
+        status: 'available',
+        assigned_to: 'user-uuid-001',
       });
-      issueRepo.updateIssueStatus.mockResolvedValue({ ...MOCK_ISSUE, status: 'in_progress' });
+      issueRepo.updateIssueStatus.mockResolvedValue({
+        ...MOCK_ISSUE,
+        status: 'in_progress',
+      });
 
       await updateStatusService('issue-uuid-001', 'in_progress');
 
-      expect(issueRepo.updateIssueStatus).toHaveBeenCalledWith('issue-uuid-001', 'in_progress');
+      expect(issueRepo.updateIssueStatus).toHaveBeenCalledWith(
+        'issue-uuid-001',
+        'in_progress'
+      );
     });
   });
 });
@@ -355,11 +391,12 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
 // ============================================================
 
 describe('assignIssueService() — FR-ST-10', () => {
-
   describe('role-based access control', () => {
     it('returns "Forbidden" when requesting user role is "user"', async () => {
       const result = await assignIssueService(
-        'issue-uuid-001', 'user-uuid-001', 'user'
+        'issue-uuid-001',
+        'user-uuid-001',
+        'user'
       );
 
       expect(result.success).toBe(false);
@@ -380,11 +417,14 @@ describe('assignIssueService() — FR-ST-10', () => {
       authRepo.findByPublicID.mockResolvedValue(MOCK_USER);
       issueRepo.findIssueByPublicId.mockResolvedValue({ ...MOCK_ISSUE });
       issueRepo.assignIssue.mockResolvedValue({
-        ...MOCK_ISSUE, assigned_to: MOCK_USER.public_id,
+        ...MOCK_ISSUE,
+        assigned_to: MOCK_USER.public_id,
       });
 
       const result = await assignIssueService(
-        'issue-uuid-001', 'user-uuid-001', 'admin'
+        'issue-uuid-001',
+        'user-uuid-001',
+        'admin'
       );
 
       expect(result.success).toBe(true);
@@ -394,11 +434,17 @@ describe('assignIssueService() — FR-ST-10', () => {
     it('calls assignIssue with correct issue and user publicIds', async () => {
       authRepo.findByPublicID.mockResolvedValue(MOCK_USER);
       issueRepo.findIssueByPublicId.mockResolvedValue({ ...MOCK_ISSUE });
-      issueRepo.assignIssue.mockResolvedValue({ ...MOCK_ISSUE, assigned_to: 'user-uuid-001' });
+      issueRepo.assignIssue.mockResolvedValue({
+        ...MOCK_ISSUE,
+        assigned_to: 'user-uuid-001',
+      });
 
       await assignIssueService('issue-uuid-001', 'user-uuid-001', 'admin');
 
-      expect(issueRepo.assignIssue).toHaveBeenCalledWith('issue-uuid-001', 'user-uuid-001');
+      expect(issueRepo.assignIssue).toHaveBeenCalledWith(
+        'issue-uuid-001',
+        'user-uuid-001'
+      );
     });
   });
 
@@ -407,7 +453,9 @@ describe('assignIssueService() — FR-ST-10', () => {
       authRepo.findByPublicID.mockResolvedValue(null);
 
       const result = await assignIssueService(
-        'issue-uuid-001', 'ghost-user', 'admin'
+        'issue-uuid-001',
+        'ghost-user',
+        'admin'
       );
 
       expect(result.success).toBe(false);
@@ -419,7 +467,9 @@ describe('assignIssueService() — FR-ST-10', () => {
       issueRepo.findIssueByPublicId.mockResolvedValue(null);
 
       const result = await assignIssueService(
-        'ghost-issue', 'user-uuid-001', 'admin'
+        'ghost-issue',
+        'user-uuid-001',
+        'admin'
       );
 
       expect(result.success).toBe(false);
@@ -429,11 +479,14 @@ describe('assignIssueService() — FR-ST-10', () => {
     it('returns "Cannot assign finished issue" when issue is finished', async () => {
       authRepo.findByPublicID.mockResolvedValue(MOCK_USER);
       issueRepo.findIssueByPublicId.mockResolvedValue({
-        ...MOCK_ISSUE, status: 'finished',
+        ...MOCK_ISSUE,
+        status: 'finished',
       });
 
       const result = await assignIssueService(
-        'issue-uuid-001', 'user-uuid-001', 'admin'
+        'issue-uuid-001',
+        'user-uuid-001',
+        'admin'
       );
 
       expect(result.success).toBe(false);
@@ -447,7 +500,6 @@ describe('assignIssueService() — FR-ST-10', () => {
 // ============================================================
 
 describe('deleteIssueService() — FR-UC-05', () => {
-
   describe('role-based access control', () => {
     it('returns "Forbidden" for role "user"', async () => {
       const result = await deleteIssueService('issue-uuid-001', 'user');

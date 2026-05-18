@@ -1,22 +1,5 @@
-/**
- * ============================================================
- * Unit Tests — auth.service.js
- * Personal Issue Tracker — SaaS Prototype
- * ============================================================
- * These are TRUE unit tests:
- *   - NO real database connection
- *   - NO network calls
- *   - ALL dependencies mocked with jest.mock()
- *   - Tests ONE unit (auth.service) in complete isolation
- *
- * Traces: FR-ST-01 (Registration) · FR-ST-02 (Login)
- * Run:    npx jest --config=jest.config.cjs tests/unit/auth.service.test.js
- * ============================================================
- */
-
-// ── Mock all external dependencies BEFORE imports ───────────
 jest.mock('argon2', () => ({
-  hash:   jest.fn(),
+  hash: jest.fn(),
   verify: jest.fn(),
 }));
 
@@ -26,7 +9,7 @@ jest.mock('jsonwebtoken', () => ({
 
 jest.mock('../../repositories/auth.repository.js', () => ({
   findByUsername: jest.fn(),
-  createUser:     jest.fn(),
+  createUser: jest.fn(),
 }));
 
 jest.mock('../../config/env.js', () => ({
@@ -34,9 +17,9 @@ jest.mock('../../config/env.js', () => ({
 }));
 
 // ── Imports (after mocks) ─────────────────────────────────────
-import argon2           from 'argon2';
-import jwt              from 'jsonwebtoken';
-import * as authRepo    from '../../repositories/auth.repository.js';
+import argon2 from 'argon2';
+import jwt from 'jsonwebtoken';
+import * as authRepo from '../../repositories/auth.repository.js';
 import { registerUser, loginUser } from '../../services/auth.service.js';
 
 // ── Reset mocks before each test ─────────────────────────────
@@ -49,7 +32,6 @@ beforeEach(() => {
 // ============================================================
 
 describe('registerUser() — FR-ST-01', () => {
-
   describe('when username is already taken', () => {
     it('returns success: false with "Username Already Exists." error', async () => {
       // Arrange
@@ -70,7 +52,11 @@ describe('registerUser() — FR-ST-01', () => {
     it('does NOT call argon2.hash (no unnecessary work)', async () => {
       authRepo.findByUsername.mockResolvedValue({ username: 'alice' });
 
-      await registerUser({ username: 'alice', password: 'pass', fullName: 'A' });
+      await registerUser({
+        username: 'alice',
+        password: 'pass',
+        fullName: 'A',
+      });
 
       expect(argon2.hash).not.toHaveBeenCalled();
     });
@@ -78,7 +64,11 @@ describe('registerUser() — FR-ST-01', () => {
     it('does NOT call createUser (no record created)', async () => {
       authRepo.findByUsername.mockResolvedValue({ username: 'alice' });
 
-      await registerUser({ username: 'alice', password: 'pass', fullName: 'A' });
+      await registerUser({
+        username: 'alice',
+        password: 'pass',
+        fullName: 'A',
+      });
 
       expect(authRepo.createUser).not.toHaveBeenCalled();
     });
@@ -89,8 +79,8 @@ describe('registerUser() — FR-ST-01', () => {
       authRepo.findByUsername.mockResolvedValue(null); // username free
       argon2.hash.mockResolvedValue('$argon2id$hashed_password');
       authRepo.createUser.mockResolvedValue({
-        public_id:  'uuid-001',
-        role:       'user',
+        public_id: 'uuid-001',
+        role: 'user',
         created_at: '2026-05-18T10:00:00Z',
       });
     });
@@ -155,10 +145,10 @@ describe('registerUser() — FR-ST-01', () => {
 
       expect(authRepo.createUser).toHaveBeenCalledWith(
         expect.objectContaining({
-          username:     'bob',
+          username: 'bob',
           passwordHash: '$argon2id$hashed_password',
-          role:         'user',
-          fullName:     'Bob Jones',
+          role: 'user',
+          fullName: 'Bob Jones',
         })
       );
     });
@@ -170,7 +160,7 @@ describe('registerUser() — FR-ST-01', () => {
         fullName: 'Bob Jones',
       });
 
-      const findOrder   = authRepo.findByUsername.mock.invocationCallOrder[0];
+      const findOrder = authRepo.findByUsername.mock.invocationCallOrder[0];
       const createOrder = authRepo.createUser.mock.invocationCallOrder[0];
       expect(findOrder).toBeLessThan(createOrder);
     });
@@ -182,7 +172,6 @@ describe('registerUser() — FR-ST-01', () => {
 // ============================================================
 
 describe('loginUser() — FR-ST-02', () => {
-
   describe('when username does not exist', () => {
     it('returns success: false with "Invalid Credentials." (no username disclosure)', async () => {
       authRepo.findByUsername.mockResolvedValue(null);
@@ -216,8 +205,8 @@ describe('loginUser() — FR-ST-02', () => {
   describe('when password is wrong', () => {
     it('returns success: false with "Invalid Credentials."', async () => {
       authRepo.findByUsername.mockResolvedValue({
-        public_id:     'uuid-002',
-        role:          'user',
+        public_id: 'uuid-002',
+        role: 'user',
         password_hash: '$argon2id$correct_hash',
       });
       argon2.verify.mockResolvedValue(false); // wrong password
@@ -233,8 +222,8 @@ describe('loginUser() — FR-ST-02', () => {
 
     it('does NOT return a token', async () => {
       authRepo.findByUsername.mockResolvedValue({
-        public_id:     'uuid-002',
-        role:          'user',
+        public_id: 'uuid-002',
+        role: 'user',
         password_hash: '$argon2id$correct_hash',
       });
       argon2.verify.mockResolvedValue(false);
@@ -249,23 +238,26 @@ describe('loginUser() — FR-ST-02', () => {
 
     it('calls argon2.verify with the stored hash', async () => {
       authRepo.findByUsername.mockResolvedValue({
-        public_id:     'uuid-002',
-        role:          'user',
+        public_id: 'uuid-002',
+        role: 'user',
         password_hash: '$argon2id$stored_hash',
       });
       argon2.verify.mockResolvedValue(false);
 
       await loginUser({ username: 'alice', password: 'attempt' });
 
-      expect(argon2.verify).toHaveBeenCalledWith('$argon2id$stored_hash', 'attempt');
+      expect(argon2.verify).toHaveBeenCalledWith(
+        '$argon2id$stored_hash',
+        'attempt'
+      );
     });
   });
 
   describe('when credentials are correct (happy path)', () => {
     beforeEach(() => {
       authRepo.findByUsername.mockResolvedValue({
-        public_id:     'uuid-003',
-        role:          'user',
+        public_id: 'uuid-003',
+        role: 'user',
         password_hash: '$argon2id$correct_hash',
       });
       argon2.verify.mockResolvedValue(true);
@@ -273,22 +265,34 @@ describe('loginUser() — FR-ST-02', () => {
     });
 
     it('returns success: true', async () => {
-      const result = await loginUser({ username: 'alice', password: 'correct' });
+      const result = await loginUser({
+        username: 'alice',
+        password: 'correct',
+      });
       expect(result.success).toBe(true);
     });
 
     it('returns a signed JWT token', async () => {
-      const result = await loginUser({ username: 'alice', password: 'correct' });
+      const result = await loginUser({
+        username: 'alice',
+        password: 'correct',
+      });
       expect(result.token).toBe('mock.jwt.token');
     });
 
     it('returns the user publicId', async () => {
-      const result = await loginUser({ username: 'alice', password: 'correct' });
+      const result = await loginUser({
+        username: 'alice',
+        password: 'correct',
+      });
       expect(result.publicId).toBe('uuid-003');
     });
 
     it('returns the user role', async () => {
-      const result = await loginUser({ username: 'alice', password: 'correct' });
+      const result = await loginUser({
+        username: 'alice',
+        password: 'correct',
+      });
       expect(result.role).toBe('user');
     });
 
@@ -311,8 +315,8 @@ describe('loginUser() — FR-ST-02', () => {
   describe('when user is an administrator', () => {
     it('includes role "admin" in the JWT payload', async () => {
       authRepo.findByUsername.mockResolvedValue({
-        public_id:     'uuid-admin',
-        role:          'admin',
+        public_id: 'uuid-admin',
+        role: 'admin',
         password_hash: '$argon2id$hash',
       });
       argon2.verify.mockResolvedValue(true);
