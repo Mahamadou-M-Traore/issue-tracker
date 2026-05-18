@@ -31,7 +31,24 @@ function selectStatus(event) {
   updateIssues();
 }
 
-function selectPriority(event) {}
+function selectPriority(event) {
+  const filter = event.currentTarget.id.replace('PriorityTab', '');
+  const filters = state.filters;
+  if (filter === 'all') {
+    filters.priority = [filter];
+  } else {
+    if (filters.priority.includes('all')) filters.priority = [filter];
+    else {
+      const idx = filters.priority.indexOf(filter);
+      if (idx === -1) filters.priority.push(filter);
+      else filters.priority.splice(idx, 1);
+
+      if (filters.priority.length === 0) filters.priority.push('all');
+    }
+  }
+
+  updateIssues();
+}
 
 export {
   loadDashboardData,

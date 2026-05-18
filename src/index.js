@@ -83,12 +83,12 @@ function setupDashboardListeners() {
     .addEventListener('input', toggleIssues);
 
   document
-    .querySelector('.priorityTab')
-    .addEventListener('click', selectPriority);
+    .querySelectorAll('.priorityTab')
+    .forEach((node) => node.addEventListener('click', selectPriority));
 
   document
-    .querySelector('.statusFilter')
-    .addEventListener('click', selectStatus);
+    .querySelectorAll('.statusFilter')
+    .forEach((node) => node.addEventListener('click', selectStatus));
 
   document
     .querySelector('#issueForm')
