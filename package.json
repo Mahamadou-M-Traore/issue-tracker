@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "format": "prettier src --write && prettier server --write",
-    "formatCheck": "prettier src --check && prettier server --check",
-    "lint": "eslint src && eslint server",
+    "format": "prettier src --write && prettier server --write && prettier features --write",
+    "formatCheck": "prettier src --check && prettier server --check && prettier features --check",
+    "lint": "eslint src && eslint server && eslint features",
     "build": "webpack --config webpack.prod.js",
     "dev": "webpack serve --open --config webpack.dev.js",
     "deploy": "git subtree push --prefix dist origin gh-pages",
