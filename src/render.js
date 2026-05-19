@@ -3,7 +3,9 @@ import { getIssuesRequest } from './api/issues.api.js';
 import { getUsersRequest } from './api/users.api.js';
 
 async function loadDashboardData() {
-  state.users = getUsersRequest();
+  if (!state.user) return;
+  if (state.user.role === 'admin') state.users = getUsersRequest();
+
   state.issues = getIssuesRequest();
   state.filters = {
     status: ['all'],
