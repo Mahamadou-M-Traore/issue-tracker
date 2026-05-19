@@ -105,6 +105,7 @@ function setupDashboardListeners() {
       if (!result.success) alert(result.error || 'Issue Creation Failed');
       else {
         await loadDashboardData();
+        await renderDashboard();
         event.target.closest('#issueModalOverlay').classList.add('hidden');
       }
     });
@@ -154,7 +155,7 @@ async function init() {
     }
 
     state.user = {
-      publicId: result.user.publicId,
+      userId: result.user.userId,
       fullName: result.user.fullName,
       role: result.user.role,
     };

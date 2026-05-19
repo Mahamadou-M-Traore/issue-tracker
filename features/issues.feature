@@ -17,7 +17,7 @@ Feature: Issue Lifecycle Management
   Scenario: Create issue with valid data
     When I create an issue with title "Login bug on mobile", description "iOS Safari fails", and priority "high"
     Then the response status should be 201
-    And the response body should have "success" equal to true
+    And the response body should have "success" equal to "true"
     And the created issue should have status "available"
     And the created issue should have priority "high"
     And the created issue should contain a "public_id"
@@ -26,14 +26,14 @@ Feature: Issue Lifecycle Management
   Scenario: Issue creation rejected when title is empty
     When I create an issue with title "", description "some desc", and priority "low"
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Invalid title"
 
   # ── FR-ST-07 ─────────────────────────────────────────────
   Scenario: Issue creation rejected for invalid priority
     When I create an issue with title "Valid title", description "desc", and priority "critical"
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Invalid priority"
 
   # ── US-08 / AC-13 ────────────────────────────────────────
@@ -41,7 +41,7 @@ Feature: Issue Lifecycle Management
     Given an issue titled "Visible to all" exists in the system
     When I request the list of all issues
     Then the response status should be 200
-    And the response body should have "success" equal to true
+    And the response body should have "success" equal to "true"
     And the response body should contain an array field "issues"
     And the issue titled "Visible to all" should appear in the list
 
@@ -50,7 +50,7 @@ Feature: Issue Lifecycle Management
     Given an issue exists and is assigned to a user
     When I update the issue status to "in_progress"
     Then the response status should be 200
-    And the response body should have "success" equal to true
+    And the response body should have "success" equal to "true"
     And the updated issue should have status "in_progress"
 
   # ── FR-SC-06 ─────────────────────────────────────────────
@@ -58,7 +58,7 @@ Feature: Issue Lifecycle Management
     Given an issue exists with status "available"
     When I update the issue status to "finished"
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body "error" should contain "Cannot transition"
 
   # ── FR-SC-06 ─────────────────────────────────────────────
@@ -66,7 +66,7 @@ Feature: Issue Lifecycle Management
     Given an issue exists that has been completed
     When I update the issue status to "in_progress"
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Finished issues cannot be modified"
 
   # ── FR-UC-04 ─────────────────────────────────────────────
@@ -74,7 +74,7 @@ Feature: Issue Lifecycle Management
     Given an unassigned issue exists with status "available"
     When I update the issue status to "in_progress"
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Issue must be assigned first"
 
   # ── FR-SC-06 ─────────────────────────────────────────────
@@ -82,7 +82,7 @@ Feature: Issue Lifecycle Management
     Given an issue exists with status "available"
     When I update the issue status to "closed"
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Invalid status"
 
   # ── US-05: status completes with completed_at ────────────

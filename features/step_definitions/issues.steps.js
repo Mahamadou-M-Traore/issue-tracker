@@ -1,7 +1,12 @@
-
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'assert';
-import { created, uid, dbCreateUser, dbCreateIssue, loginAndGetCookie } from '../support/world.js';
+import {
+  created,
+  uid,
+  dbCreateUser,
+  dbCreateIssue,
+  loginAndGetCookie,
+} from '../support/world.js';
 import * as issueService from '../../server/services/issues.service.js';
 
 Given('I am logged in as a regular user', async function () {
@@ -44,7 +49,11 @@ Given('a deletable issue exists', async function () {
 Given('an issue exists and is assigned to a user', async function () {
   // Create a target user
   const username = uid('assign_target');
-  const userRow  = await dbCreateUser({ username, password: 'pass123', role: 'user' });
+  const userRow = await dbCreateUser({
+    username,
+    password: 'pass123',
+    role: 'user',
+  });
   this.targetUser = userRow;
 
   // Create the issue and assign it (admin role needed in service)
@@ -72,30 +81,67 @@ Given('the issue status is {string}', async function (status) {
 Given('an issue exists that has been completed', async function () {
   // Create → assign → in_progress → finished
   const username = uid('done_user');
-  const userRow  = await dbCreateUser({ username, password: 'pass123', role: 'user' });
+  const userRow = await dbCreateUser({
+    username,
+    password: 'pass123',
+    role: 'user',
+  });
   this.currentIssue = await dbCreateIssue({ title: 'Completed issue' });
-  await issueService.assignIssueService(this.currentIssue.public_id, userRow.public_id, 'admin');
-  await issueService.updateStatusService(this.currentIssue.public_id, 'in_progress');
-  await issueService.updateStatusService(this.currentIssue.public_id, 'finished');
+  await issueService.assignIssueService(
+    this.currentIssue.public_id,
+    userRow.public_id,
+    'admin'
+  );
+  await issueService.updateStatusService(
+    this.currentIssue.public_id,
+    'in_progress'
+  );
+  await issueService.updateStatusService(
+    this.currentIssue.public_id,
+    'finished'
+  );
 });
 
-Given('an unassigned issue exists with status {string}', async function (status) {
-  this.currentIssue = await dbCreateIssue({ title: `Unassigned status=${status}` });
-  // "available" is the default — nothing more needed
-});
+Given(
+  'an unassigned issue exists with status {string}',
+  async function (status) {
+    this.currentIssue = await dbCreateIssue({
+      title: `Unassigned status=${status}`,
+    });
+    // "available" is the default — nothing more needed
+  }
+);
 
 Given('a finished issue exists', async function () {
   const username = uid('fin_user');
-  const userRow  = await dbCreateUser({ username, password: 'pass123', role: 'user' });
+  const userRow = await dbCreateUser({
+    username,
+    password: 'pass123',
+    role: 'user',
+  });
   this.currentIssue = await dbCreateIssue({ title: 'Finished issue' });
-  await issueService.assignIssueService(this.currentIssue.public_id, userRow.public_id, 'admin');
-  await issueService.updateStatusService(this.currentIssue.public_id, 'in_progress');
-  await issueService.updateStatusService(this.currentIssue.public_id, 'finished');
+  await issueService.assignIssueService(
+    this.currentIssue.public_id,
+    userRow.public_id,
+    'admin'
+  );
+  await issueService.updateStatusService(
+    this.currentIssue.public_id,
+    'in_progress'
+  );
+  await issueService.updateStatusService(
+    this.currentIssue.public_id,
+    'finished'
+  );
 });
 
 Given('a registered user exists to be assigned', async function () {
   const username = uid('target_user');
-  const row = await dbCreateUser({ username, password: 'pass123', role: 'user' });
+  const row = await dbCreateUser({
+    username,
+    password: 'pass123',
+    role: 'user',
+  });
   this.targetUser = row;
 });
 
@@ -106,7 +152,11 @@ Given('a registered user exists to be assigned', async function () {
 When(
   'I create an issue with title {string}, description {string}, and priority {string}',
   async function (title, description, priority) {
-    this.response = await this.authPost('/issues', { title, description, priority });
+    this.response = await this.authPost('/issues', {
+      title,
+      description,
+      priority,
+    });
     // Track for cleanup
     if (this.response.body?.issue?.public_id) {
       created.issueIds.push(this.response.body.issue.public_id);
@@ -134,7 +184,9 @@ When('I assign the issue to that user', async function () {
 });
 
 When('I delete that issue', async function () {
-  this.response = await this.authDelete(`/issues/${this.currentIssue.public_id}`);
+  this.response = await this.authDelete(
+    `/issues/${this.currentIssue.public_id}`
+  );
   // Remove from cleanup if deleted successfully
   if (this.response.status === 200) {
     const idx = created.issueIds.indexOf(this.currentIssue.public_id);
@@ -146,24 +198,30 @@ When('I delete that issue', async function () {
 // THEN — assertions
 // ============================================================
 
-Then('the created issue should have status {string}', function (expectedStatus) {
-  const issue = this.response.body.issue;
-  assert.ok(issue, 'Expected response body to contain "issue" object');
-  assert.strictEqual(
-    issue.status,
-    expectedStatus,
-    `Expected issue.status to be "${expectedStatus}", got "${issue.status}"`
-  );
-});
+Then(
+  'the created issue should have status {string}',
+  function (expectedStatus) {
+    const issue = this.response.body.issue;
+    assert.ok(issue, 'Expected response body to contain "issue" object');
+    assert.strictEqual(
+      issue.status,
+      expectedStatus,
+      `Expected issue.status to be "${expectedStatus}", got "${issue.status}"`
+    );
+  }
+);
 
-Then('the created issue should have priority {string}', function (expectedPriority) {
-  const issue = this.response.body.issue;
-  assert.strictEqual(
-    issue.priority,
-    expectedPriority,
-    `Expected issue.priority to be "${expectedPriority}", got "${issue.priority}"`
-  );
-});
+Then(
+  'the created issue should have priority {string}',
+  function (expectedPriority) {
+    const issue = this.response.body.issue;
+    assert.strictEqual(
+      issue.priority,
+      expectedPriority,
+      `Expected issue.priority to be "${expectedPriority}", got "${issue.priority}"`
+    );
+  }
+);
 
 Then('the created issue should contain a {string}', function (field) {
   const issue = this.response.body.issue;
@@ -174,10 +232,13 @@ Then('the created issue should contain a {string}', function (field) {
   );
 });
 
-Then('the response body should contain an array field {string}', function (field) {
-  const value = this.response.body[field];
-  assert.ok(Array.isArray(value), `Expected body.${field} to be an array`);
-});
+Then(
+  'the response body should contain an array field {string}',
+  function (field) {
+    const value = this.response.body[field];
+    assert.ok(Array.isArray(value), `Expected body.${field} to be an array`);
+  }
+);
 
 Then('the issue titled {string} should appear in the list', function (title) {
   const issues = this.response.body.issues;
@@ -186,11 +247,14 @@ Then('the issue titled {string} should appear in the list', function (title) {
   assert.ok(found, `Expected issue titled "${title}" to appear in the list`);
 });
 
-Then('the updated issue should have status {string}', function (expectedStatus) {
-  const issue = this.response.body.issue;
-  assert.ok(issue, 'Expected response body to contain "issue" object');
-  assert.strictEqual(issue.status, expectedStatus);
-});
+Then(
+  'the updated issue should have status {string}',
+  function (expectedStatus) {
+    const issue = this.response.body.issue;
+    assert.ok(issue, 'Expected response body to contain "issue" object');
+    assert.strictEqual(issue.status, expectedStatus);
+  }
+);
 
 Then('the updated issue should have a {string} timestamp', function (field) {
   const issue = this.response.body.issue;
@@ -201,23 +265,29 @@ Then('the updated issue should have a {string} timestamp', function (field) {
   );
 });
 
-Then('the response body {string} should contain {string}', function (field, substring) {
-  const value = this.response.body[field];
-  assert.ok(
-    typeof value === 'string' && value.includes(substring),
-    `Expected body.${field} ("${value}") to contain "${substring}"`
-  );
-});
+Then(
+  'the response body {string} should contain {string}',
+  function (field, substring) {
+    const value = this.response.body[field];
+    assert.ok(
+      typeof value === 'string' && value.includes(substring),
+      `Expected body.${field} ("${value}") to contain "${substring}"`
+    );
+  }
+);
 
-Then('the assigned issue {string} should match the user publicId', function (field) {
-  const issue = this.response.body.issue;
-  assert.ok(issue, 'Expected response body to contain "issue" object');
-  assert.strictEqual(
-    issue[field],
-    this.targetUser.public_id,
-    `Expected issue.${field} to be ${this.targetUser.public_id}, got ${issue[field]}`
-  );
-});
+Then(
+  'the assigned issue {string} should match the user publicId',
+  function (field) {
+    const issue = this.response.body.issue;
+    assert.ok(issue, 'Expected response body to contain "issue" object');
+    assert.strictEqual(
+      issue[field],
+      this.targetUser.public_id,
+      `Expected issue.${field} to be ${this.targetUser.public_id}, got ${issue[field]}`
+    );
+  }
+);
 
 Then('the deleted issue data should be returned', function () {
   const issue = this.response.body.issue;
