@@ -76,6 +76,11 @@ function matchesFilters(issue) {
     if (!state.filters.priority.includes(priority)) return false;
   }
 
+  if (state.filters.assignedOnly) {
+    if (!issue.assigned_to || issue.assigned_to != state.user.userId)
+      return false;
+  }
+
   return true;
 }
 // utility

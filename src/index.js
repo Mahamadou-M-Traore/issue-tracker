@@ -114,9 +114,7 @@ function setupDashboardListeners() {
   document
     .querySelectorAll('.issueCard')
     .forEach((node) =>
-      node.addEventListener('click', (ev) =>
-        cardModal.classList.toggle('hidden')
-      )
+      node.addEventListener('click', () => cardModal.classList.toggle('hidden'))
     );
 }
 
