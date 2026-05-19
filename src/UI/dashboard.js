@@ -397,9 +397,14 @@ function createAdminModal() {
   deleteButton.id = 'deleteIssueButton';
   deleteButton.textContent = 'Delete';
 
+  const updateStatusButton = document.createElement('button');
+  updateStatusButton.id = 'updateIssueStatusButton';
+  updateStatusButton.textContent = 'Mark As Finished';
+
   detailsActions.appendChild(assignUserDiv);
   detailsActions.appendChild(assignButton);
   detailsActions.appendChild(deleteButton);
+  detailsActions.appendChild(updateStatusButton);
 
   const closeDetailsModalButton = document.createElement('button');
   closeDetailsModalButton.id = 'closeDetailsModalButton';

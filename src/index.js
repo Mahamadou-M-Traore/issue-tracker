@@ -10,6 +10,7 @@ import {
   assignIssueRequest,
   createIssueRequest,
   deleteIssueRequest,
+  updateIssueStatusRequest,
 } from './api/issues.api.js';
 import {
   createDashboardLayout,
@@ -122,14 +123,27 @@ function setupDashboardListeners() {
     })
   );
 
-  if (state.user.role === 'admin') {
-    document
-      .querySelector('#closeDetailsModalButton')
-      .addEventListener('click', () => {
-        cardModal.classList.toggle('hidden');
-        state.selectedIssue = null;
-      });
+  document
+    .querySelector('#closeDetailsModalButton')
+    .addEventListener('click', () => {
+      cardModal.classList.toggle('hidden');
+      state.selectedIssue = null;
+    });
+  document
+    .querySelector('#updateIssueStatusButton')
+    .addEventListener('click', async () => {
+      const result = await updateIssueStatusRequest(
+        state.selectedIssue,
+        'finished'
+      );
+      if (result.success === true) {
+        await loadDashboardData();
+        await renderDashboard();
+      } else console.log(result.error);
+      cardModal.classList.toggle('hidden');
+    });
 
+  if (state.user.role === 'admin') {
     document
       .querySelector('#assignIssueButton')
       .addEventListener('click', async () => {
@@ -139,6 +153,7 @@ function setupDashboardListeners() {
         );
 
         if (result.success === true) {
+          await updateIssueStatusRequest(state.selectedIssue, 'in_progress');
           await loadDashboardData();
           await renderDashboard();
         } else console.log(result.error);
@@ -155,7 +170,6 @@ function setupDashboardListeners() {
         } else console.log(result.error);
         cardModal.classList.toggle('hidden');
       });
-  } else {
   }
 }
 
