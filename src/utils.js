@@ -62,4 +62,10 @@ function updateIssueCount(filteredIssues) {
   document.querySelector('#allIssuesFilterCounter').textContent =
     count.available + count.in_progress + count.finished;
 }
-export { matchesFilters, sortIssues, updateIssueCount };
+
+function getFullName(publicId) {
+  for (const user of state.users)
+    if (user.public_id === publicId) return user.full_name;
+}
+
+export { matchesFilters, sortIssues, updateIssueCount, getFullName };

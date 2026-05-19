@@ -43,7 +43,7 @@ router.get('/profile', authMiddleware, getProfile);
  * /users:
  *   get:
  *     summary: Retrieve all users' public IDs and full names
- *     description: Returns a list of all users with their public_id (UUID) and full_name fields. Requires authentication via httpOnly cookie and admin privileges.
+ *     description: Returns a list of all users with their public_id (UUID) and full_name fields. Requires authentication via httpOnly cookie.
  *     responses:
  *       200:
  *         description: Successfully retrieved users
@@ -80,19 +80,6 @@ router.get('/profile', authMiddleware, getProfile);
  *                 error:
  *                   type: string
  *                   example: "Unauthenticated"
- *       403:
- *         description: Authenticated but not authorized (admin required)
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: false
- *                 error:
- *                   type: string
- *                   example: "Forbidden"
  *       500:
  *         description: Internal server error
  *         content:
@@ -107,6 +94,24 @@ router.get('/profile', authMiddleware, getProfile);
  *                   type: string
  *                   example: "Internal Server Error"
  */
-router.get('/', authMiddleware, adminMiddleware, getUsersFullNames);
+router.get('/', authMiddleware, getUsersFullNames);
+
+/**
+ * originally get all Users required admin privelege.
+ *    with this error:
+ *       403:
+ *         description: Authenticated but not authorized (admin required)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 error:
+ *                   type: string
+ *                   example: "Forbidden"
+ */
 
 export default router;

@@ -1,3 +1,5 @@
+import { getFullName } from '../utils.js';
+
 function createDashboardLayout() {
   const dashboardContainer = document.createElement('div');
   dashboardContainer.id = 'dashboardContainer';
@@ -202,7 +204,7 @@ function createIssueCard(issue) {
 
   const assignedUser = document.createElement('span');
   assignedUser.className = 'assignedUser';
-  assignedUser.textContent = issue.assigned_to_username;
+  assignedUser.textContent = getFullName(issue.assigned_to);
 
   assignedUserRow.appendChild(assignedUserLabel);
   assignedUserRow.appendChild(assignedUser);

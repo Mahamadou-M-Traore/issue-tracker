@@ -6,9 +6,7 @@ import { clearIssues, createIssueCard } from './UI/dashboard.js';
 
 async function loadDashboardData() {
   if (!state.user) return;
-  if (state.user.role === 'admin')
-    state.users = (await getUsersRequest()).users;
-
+  state.users = (await getUsersRequest()).users;
   state.issues = (await getIssuesRequest()).issues;
   state.filters = {
     status: ['all'],
