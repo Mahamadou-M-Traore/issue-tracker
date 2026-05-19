@@ -1,7 +1,7 @@
 default:
   paths:
     - features/**/*.feature
-  require:
+  import:
     - features/support/world.js
     - features/support/hooks.js
     - features/step_definitions/*.steps.js
