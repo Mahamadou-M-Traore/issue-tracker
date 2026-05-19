@@ -4,6 +4,12 @@ import { getUsersRequest } from './api/users.api.js';
 
 import { clearIssues, createIssueCard } from './UI/dashboard.js';
 
+const priorityRank = {
+  high: 3,
+  medium: 2,
+  low: 1,
+};
+
 async function loadDashboardData() {
   if (!state.user) return;
   if (state.user.role === 'admin')
@@ -48,7 +54,7 @@ function updateIssues() {
   // trim
   let filteredIssues = state.issues.filter((issue) => matchesFilters(issue));
   // sort
-  sortIssues(filteredIssues);
+  filteredIssues = sortIssues(filteredIssues);
   // display issues
   const issuesArea = document.querySelector('#issues');
   filteredIssues.forEach((issue) =>
@@ -73,7 +79,23 @@ function matchesFilters(issue) {
   return true;
 }
 // utility
-function sortIssues(issues) {}
+function sortIssues(issues) {
+  const unfinished = [];
+  const finished = [];
+
+  for (const issue of issues) {
+    if (!issue.completed_at) unfinished.push(issue);
+    else finished.push(issue);
+  }
+
+  // Tentative, need to make sure time is compatible
+  finished.sort((a, b) => new Date(b.completed_at) - new Date(a.completed_at));
+  unfinished.sort(
+    (a, b) => priorityRank[b.priority] - priorityRank[a.priority]
+  );
+
+  return [...unfinished, ...finished];
+}
 
 function toggleIssues(event) {
   state.filters.assignedOnly = event.currentTarget.checked;
