@@ -60,16 +60,21 @@ Then('the response status should be {int}', function (expectedStatus) {
 });
 
 Then(
-  'the response body should have {string} equal to {word}',
+  'the response body should have {string} equal to {string}',
   function (field, value) {
     const actual = this.response.body[field];
-    const expected =
-      value === 'true' ? true : value === 'false' ? false : value;
+    let expected;
 
-    assert.strictEqual(
+    if (value === 'true') expected = true;
+    else if (value === 'false') expected = false;
+    else if (!Number.isNaN(Number(value)) && value.trim() !== '')
+      expected = Number(value);
+    else expected = value;
+
+    assert.deepStrictEqual(
       actual,
       expected,
-      `Expected body.${field} to be ${expected}, got ${actual}`
+      `Expected body.${field} to be ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`
     );
   }
 );

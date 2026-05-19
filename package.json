@@ -59,6 +59,17 @@
     "semi": true,
     "singleQuote": true
   },
+  "jest": {
+    "transform": {
+      "^.+\\.js$": "babel-jest"
+    },
+    "testMatch": [
+      "**/tests/unit/**/*.test.js",
+      "**/tests/*.integration.test.js"
+    ],
+    "testEnvironment": "node",
+    "clearMocks": true
+  },
   "babel": {
     "presets": [
       [

@@ -16,7 +16,7 @@ Feature: Administrator Functions
     And a registered user exists to be assigned
     When I assign the issue to that user
     Then the response status should be 200
-    And the response body should have "success" equal to true
+    And the response body should have "success" equal to "true"
     And the assigned issue "assigned_to" should match the user publicId
 
   # ── US-07 / AC-12 ────────────────────────────────────────
@@ -26,7 +26,7 @@ Feature: Administrator Functions
     And a registered user exists to be assigned
     When I assign the issue to that user
     Then the response status should be 403
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Forbidden"
 
   # ── FR-ST-10: cannot assign finished issue ────────────────
@@ -36,7 +36,7 @@ Feature: Administrator Functions
     And a registered user exists to be assigned
     When I assign the issue to that user
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Cannot assign finished issue"
 
   # ── US-06 / AC-09 ────────────────────────────────────────
@@ -45,7 +45,7 @@ Feature: Administrator Functions
     And a deletable issue exists
     When I delete that issue
     Then the response status should be 200
-    And the response body should have "success" equal to true
+    And the response body should have "success" equal to "true"
     And the deleted issue data should be returned
 
   # ── US-06 / AC-10 ────────────────────────────────────────
@@ -54,5 +54,5 @@ Feature: Administrator Functions
     And a deletable issue exists
     When I delete that issue
     Then the response status should be 403
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Forbidden"

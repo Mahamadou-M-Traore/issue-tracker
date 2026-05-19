@@ -14,7 +14,7 @@ Feature: User Authentication
     Given the registration endpoint is available
     When I register with username "bdd_alice", fullName "Alice Smith", and password "secure123"
     Then the response status should be 201
-    And the response body should have "success" equal to true
+    And the response body should have "success" equal to "true"
     And the response body should contain a "publicId"
     And the response body should have "role" equal to "user"
 
@@ -23,7 +23,7 @@ Feature: User Authentication
     Given a user with username "bdd_duplicate" already exists
     When I register with username "bdd_duplicate", fullName "Second User", and password "pass5678"
     Then the response status should be 403
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Username Already Exists."
 
   # ── US-03 / AC-05 ────────────────────────────────────────
@@ -31,14 +31,14 @@ Feature: User Authentication
     Given the registration endpoint is available
     When I register with username "", fullName "No Name", and password "pass123"
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
 
   # ── US-02 / AC-03 ────────────────────────────────────────
   Scenario: Successful login with correct credentials
     Given a registered user with username "bdd_login_ok" and password "mypass99"
     When I log in with username "bdd_login_ok" and password "mypass99"
     Then the response status should be 200
-    And the response body should have "success" equal to true
+    And the response body should have "success" equal to "true"
     And the response body should contain a "publicId"
     And the response should set an HTTP-only cookie named "token"
 
@@ -47,7 +47,7 @@ Feature: User Authentication
     Given a registered user with username "bdd_login_fail" and password "correctpass"
     When I log in with username "bdd_login_fail" and password "wrongpass"
     Then the response status should be 401
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Invalid Credentials."
 
   # ── US-02 / AC-04b ───────────────────────────────────────
@@ -55,7 +55,7 @@ Feature: User Authentication
     Given the login endpoint is available
     When I log in with username "user_xyz_does_not_exist" and password "anypass"
     Then the response status should be 401
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
     And the response body should have "error" equal to "Invalid Credentials."
 
   # ── US-03 / AC-05 ────────────────────────────────────────
@@ -63,4 +63,4 @@ Feature: User Authentication
     Given the login endpoint is available
     When I log in with username "someone" and password ""
     Then the response status should be 400
-    And the response body should have "success" equal to false
+    And the response body should have "success" equal to "false"
