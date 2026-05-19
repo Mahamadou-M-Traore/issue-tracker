@@ -6,7 +6,8 @@ import { clearIssues, createIssueCard } from './UI/dashboard.js';
 
 async function loadDashboardData() {
   if (!state.user) return;
-  if (state.user.role === 'admin') state.users = getUsersRequest();
+  if (state.user.role === 'admin')
+    state.users = (await getUsersRequest()).users;
 
   state.issues = (await getIssuesRequest()).issues;
   state.filters = {
@@ -44,20 +45,35 @@ function updateFilters() {
 
 function updateIssues() {
   clearIssues();
+  // trim
+  let filteredIssues = state.issues.filter((issue) => matchesFilters(issue));
   // sort
-
+  sortIssues(filteredIssues);
   // display issues
   const issuesArea = document.querySelector('#issues');
-  state.issues.forEach((issue) => {
-    if (matchesFilters(issue)) issuesArea.appendChild(createIssueCard(issue));
-  });
-
+  filteredIssues.forEach((issue) =>
+    issuesArea.appendChild(createIssueCard(issue))
+  );
   // update issue count
 }
 
+// utility
 function matchesFilters(issue) {
+  const priority = issue.priority;
+  const status = issue.status;
+
+  if (!state.filters.status.includes('all')) {
+    if (!state.filters.status.includes(status)) return false;
+  }
+
+  if (!state.filters.priority.includes('all')) {
+    if (!state.filters.priority.includes(priority)) return false;
+  }
+
   return true;
 }
+// utility
+function sortIssues(issues) {}
 
 function toggleIssues(event) {
   state.filters.assignedOnly = event.currentTarget.checked;
