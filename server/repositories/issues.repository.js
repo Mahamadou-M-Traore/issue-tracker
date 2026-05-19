@@ -10,7 +10,7 @@ export async function findAllIssues() {
       i.status,
       i.date_created,
       i.completed_at,
-      u.username AS assigned_to_username
+      u.public_id AS assigned_to
     FROM issues i
     LEFT JOIN users u ON i.assigned_to = u.public_id
     ORDER BY i.date_created DESC

@@ -1,3 +1,5 @@
+import { getFullName } from '../utils.js';
+
 function createDashboardLayout() {
   const dashboardContainer = document.createElement('div');
   dashboardContainer.id = 'dashboardContainer';
@@ -202,7 +204,7 @@ function createIssueCard(issue) {
 
   const assignedUser = document.createElement('span');
   assignedUser.className = 'assignedUser';
-  assignedUser.textContent = issue.assigned_to_username;
+  assignedUser.textContent = getFullName(issue.assigned_to);
 
   assignedUserRow.appendChild(assignedUserLabel);
   assignedUserRow.appendChild(assignedUser);
@@ -384,6 +386,7 @@ function createAdminModal() {
 
   const assignUserSelect = document.createElement('select');
   assignUserSelect.id = 'assignUserSelect';
+  assignUserSelect.name = 'userId';
 
   assignUserDiv.appendChild(assignUserLabel);
   assignUserDiv.appendChild(assignUserSelect);
@@ -396,9 +399,14 @@ function createAdminModal() {
   deleteButton.id = 'deleteIssueButton';
   deleteButton.textContent = 'Delete';
 
+  const updateStatusButton = document.createElement('button');
+  updateStatusButton.id = 'updateIssueStatusButton';
+  updateStatusButton.textContent = 'Mark As Finished';
+
   detailsActions.appendChild(assignUserDiv);
   detailsActions.appendChild(assignButton);
   detailsActions.appendChild(deleteButton);
+  detailsActions.appendChild(updateStatusButton);
 
   const closeDetailsModalButton = document.createElement('button');
   closeDetailsModalButton.id = 'closeDetailsModalButton';

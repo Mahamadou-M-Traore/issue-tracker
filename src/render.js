@@ -1,13 +1,12 @@
 import { state } from './state.js';
 import { getIssuesRequest } from './api/issues.api.js';
 import { getUsersRequest } from './api/users.api.js';
-
+import { matchesFilters, sortIssues, updateIssueCount } from './utils.js';
 import { clearIssues, createIssueCard } from './UI/dashboard.js';
 
 async function loadDashboardData() {
   if (!state.user) return;
-  if (state.user.role === 'admin') state.users = getUsersRequest();
-
+  state.users = (await getUsersRequest()).users;
   state.issues = (await getIssuesRequest()).issues;
   state.filters = {
     status: ['all'],
@@ -21,7 +20,20 @@ function renderDashboard() {
   document.querySelector('#userFullName').textContent = state.user.fullName;
   document.querySelector('#userRole').textContent = state.user.role;
 
+  if (state.user.role === 'admin') populateUsersList();
+
   updateFilters();
+}
+
+function populateUsersList() {
+  const selector = document.querySelector('#assignUserSelect');
+
+  for (const user of state.users) {
+    const option = document.createElement('option');
+    option.value = user.public_id;
+    option.textContent = user.full_name;
+    selector.appendChild(option);
+  }
 }
 
 function updateFilters() {
@@ -44,16 +56,23 @@ function updateFilters() {
 
 function updateIssues() {
   clearIssues();
+
+  // trim
+  let filteredIssues = state.issues.filter((issue) => matchesFilters(issue));
   // sort
+  filteredIssues = sortIssues(filteredIssues);
+  // display issues
   const issuesArea = document.querySelector('#issues');
-  state.issues.forEach((issue) =>
+  filteredIssues.forEach((issue) =>
     issuesArea.appendChild(createIssueCard(issue))
   );
+  // updateCount
+  updateIssueCount(filteredIssues);
 }
 
 function toggleIssues(event) {
   state.filters.assignedOnly = event.currentTarget.checked;
-  updateFilters();
+  updateIssues();
 }
 
 function selectStatus(event) {

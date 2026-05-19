@@ -6,7 +6,12 @@ import {
   logoutRequest,
   getProfileRequest,
 } from './api/auth.api.js';
-import { createIssueRequest } from './api/issues.api.js';
+import {
+  assignIssueRequest,
+  createIssueRequest,
+  deleteIssueRequest,
+  updateIssueStatusRequest,
+} from './api/issues.api.js';
 import {
   createDashboardLayout,
   createAdminModal,
@@ -70,9 +75,6 @@ function setupLoginListeners() {
 }
 
 // Setup Event for Dashboard Page
-/**
- * #issuesSection for adding issue cards via createIssueCard
- */
 function setupDashboardListeners() {
   document
     .querySelector('#logoutButton')
@@ -109,6 +111,66 @@ function setupDashboardListeners() {
         event.target.closest('#issueModalOverlay').classList.add('hidden');
       }
     });
+
+  // TODO: Fix listeners getting removed
+  const cardModal = document.querySelector('#detailsModalOverlay');
+  const selector = document.querySelector('#assignUserSelect');
+
+  document.querySelectorAll('.issueCard').forEach((node) =>
+    node.addEventListener('click', () => {
+      cardModal.classList.toggle('hidden');
+      state.selectedIssue = node.dataset.issueId;
+    })
+  );
+
+  document
+    .querySelector('#closeDetailsModalButton')
+    .addEventListener('click', () => {
+      cardModal.classList.toggle('hidden');
+      state.selectedIssue = null;
+    });
+  document
+    .querySelector('#updateIssueStatusButton')
+    .addEventListener('click', async () => {
+      const result = await updateIssueStatusRequest(
+        state.selectedIssue,
+        'finished'
+      );
+      if (result.success === true) {
+        await loadDashboardData();
+        await renderDashboard();
+      } else console.log(result.error);
+      cardModal.classList.toggle('hidden');
+    });
+
+  if (state.user.role === 'admin') {
+    document
+      .querySelector('#assignIssueButton')
+      .addEventListener('click', async () => {
+        const result = await assignIssueRequest(
+          state.selectedIssue,
+          selector.value
+        );
+
+        if (result.success === true) {
+          await updateIssueStatusRequest(state.selectedIssue, 'in_progress');
+          await loadDashboardData();
+          await renderDashboard();
+        } else console.log(result.error);
+        cardModal.classList.toggle('hidden');
+      });
+
+    document
+      .querySelector('#deleteIssueButton')
+      .addEventListener('click', async () => {
+        const result = await deleteIssueRequest(state.selectedIssue);
+        if (result.success === true) {
+          await loadDashboardData();
+          await renderDashboard();
+        } else console.log(result.error);
+        cardModal.classList.toggle('hidden');
+      });
+  }
 }
 
 async function handleLogout() {

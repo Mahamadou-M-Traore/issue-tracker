@@ -349,6 +349,7 @@ aside button {
 
 #dashboardContent {
   flex-basis: 100%;
+  max-width: 82vw;
   display: flex;
   flex-direction: column;
 }
@@ -377,9 +378,576 @@ aside button {
 }
 
 #issues {
-  flex: 19 0 95%;
+  flex: 19 0 95vh;
+  max-width: 100%;
   overflow: auto;
   display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
   justify-content: flex-start;
   align-content: first baseline;
+}
+
+/* ============================================================
+ * ISSUE CARDS
+ * ============================================================ */
+
+.issueCard {
+  box-sizing: border-box;
+  width: clamp(240px, calc(33% - 1rem), 360px);
+  min-height: 180px;
+  padding: 1rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid hsla(255, 31%, 75%, 0.35);
+  border-radius: 12px;
+  box-shadow:
+    0 2px 8px hsla(0, 0%, 0%, 0.08),
+    0 0 0 1px hsla(255, 31%, 85%, 0.2) inset;
+
+  color: var(--text-color);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 8px 24px hsla(253, 39%, 50%, 0.18),
+      0 0 0 1px hsla(253, 39%, 72%, 0.4) inset;
+    border-color: hsla(253, 39%, 72%, 0.6);
+  }
+
+  &:active {
+    transform: scale(0.99) translateY(-1px);
+  }
+}
+
+/* Card header row */
+.issueCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.issueTitle {
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--text-color);
+  line-height: 1.3;
+}
+
+/* Priority dots */
+.highIndicator,
+.mediumIndicator,
+.lowIndicator {
+  flex-shrink: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  margin-top: 0.25rem;
+  box-shadow: 0 0 6px 2px currentColor;
+}
+
+.highIndicator {
+  background: hsl(6, 78%, 57%);
+  color: hsl(6, 78%, 57%);
+}
+.mediumIndicator {
+  background: hsl(36, 90%, 52%);
+  color: hsl(36, 90%, 52%);
+}
+.lowIndicator {
+  background: hsl(145, 63%, 42%);
+  color: hsl(145, 63%, 42%);
+}
+
+/* Description */
+.issueDescription {
+  font-size: 0.85rem;
+  color: hsl(240, 12%, 45%);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+/* Assigned user row */
+.issueAssignedUserRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: hsl(240, 12%, 55%);
+}
+
+.assignedUser {
+  font-weight: 600;
+  color: hsl(253, 39%, 58%);
+}
+
+/* Footer */
+.issueFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.issueTimestampContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.createdAt,
+.finishedAt {
+  font-size: 0.7rem;
+  color: hsl(240, 12%, 60%);
+}
+
+/* Status badge */
+.issueStatus {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.issueStatus.available {
+  background: hsla(145, 63%, 42%, 0.15);
+  color: hsl(145, 63%, 32%);
+}
+.issueStatus.in_progress {
+  background: hsla(36, 90%, 52%, 0.15);
+  color: hsl(36, 70%, 35%);
+}
+.issueStatus.finished {
+  background: hsla(253, 39%, 72%, 0.2);
+  color: hsl(253, 39%, 45%);
+}
+
+/* ============================================================
+ * SHARED MODAL BASE — overlay + box
+ * ============================================================ */
+
+#issueModalOverlay,
+#detailsModalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: hsla(240, 30%, 12%, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  /* open → closed transition */
+  opacity: 1;
+  transition:
+    opacity 0.22s ease,
+    backdrop-filter 0.22s ease;
+}
+
+/* .hidden already sets opacity:0 + pointer-events:none globally */
+/* add smooth slide-up for modals specifically */
+#issueModalOverlay.hidden,
+#detailsModalOverlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#issueModal,
+#detailsModal {
+  box-sizing: border-box;
+  position: relative;
+  width: min(480px, 92vw);
+  padding: 1.8rem 2rem;
+
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid hsla(255, 31%, 80%, 0.45);
+  border-radius: 16px;
+  box-shadow:
+    0 24px 64px hsla(253, 40%, 30%, 0.22),
+    0 2px 0 hsla(255, 60%, 95%, 0.8) inset;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+
+  /* slide-up entrance */
+  transform: translateY(0);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* When overlay is hidden, push modal down */
+#issueModalOverlay.hidden #issueModal,
+#detailsModalOverlay.hidden #detailsModal {
+  transform: translateY(16px);
+}
+
+/* ============================================================
+ * CREATE ISSUE MODAL  (#issueModal)
+ * ============================================================ */
+
+#issueModal h2 {
+  font-size: 1.25rem;
+  color: var(--title-color);
+  border-bottom: 2px solid hsla(255, 31%, 75%, 0.3);
+  padding-bottom: 0.75rem;
+}
+
+#issueForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#issueForm > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+#issueForm label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: hsl(240, 12%, 40%);
+  letter-spacing: 0.02em;
+}
+
+#issueTitle,
+#issueDescription,
+#issuePriority {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:focus {
+    border-color: hsl(253, 39%, 72%);
+    box-shadow: 0 0 0 3px hsla(253, 39%, 72%, 0.18);
+  }
+}
+
+#issueDescription {
+  min-height: 90px;
+  resize: vertical;
+}
+
+#issuePriority {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a89ed6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.2rem;
+}
+
+#issueModalButtons {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+  border-top: 1px solid hsla(255, 31%, 75%, 0.25);
+}
+
+/* Create / submit button */
+#issueModalButtons button[type='submit'] {
+  padding: 0.5rem 1.4rem;
+  background: var(--btn-bg);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--btn-hover);
+  }
+}
+
+/* Cancel button */
+#closeIssueModalButton {
+  padding: 0.5rem 1.2rem;
+  background: transparent;
+  color: hsl(240, 12%, 50%);
+  border: 1px solid hsla(255, 31%, 75%, 0.5);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &:hover {
+    background: hsla(255, 31%, 75%, 0.12);
+    color: var(--text-color);
+  }
+}
+
+/* ============================================================
+ * DETAILS MODAL — shared (Admin + User)
+ * (#detailsModal, #detailsHeader, #detailsContent, #detailsActions)
+ * ============================================================ */
+
+#detailsModal {
+  width: min(520px, 92vw);
+}
+
+/* Header */
+#detailsHeader {
+  border-bottom: 2px solid hsla(255, 31%, 75%, 0.3);
+  padding-bottom: 0.75rem;
+}
+
+#detailsTitle {
+  font-size: 1.2rem;
+  color: var(--title-color);
+  line-height: 1.3;
+}
+
+/* Content area — issue details rendered here dynamically */
+#detailsContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  font-size: 0.9rem;
+  color: hsl(240, 12%, 38%);
+  line-height: 1.6;
+}
+
+/* Actions row */
+#detailsActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid hsla(255, 31%, 75%, 0.25);
+  border-bottom: 1px solid hsla(255, 31%, 75%, 0.25);
+}
+
+/* Assign user section */
+#detailsActions > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+#detailsActions label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: hsl(240, 12%, 45%);
+  white-space: nowrap;
+}
+
+#assignUserSelect {
+  flex: 1;
+  padding: 0.4rem 0.65rem;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a89ed6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  padding-right: 1.8rem;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:focus {
+    border-color: hsl(253, 39%, 72%);
+    box-shadow: 0 0 0 3px hsla(253, 39%, 72%, 0.18);
+  }
+}
+
+/* Assign button */
+#assignIssueButton {
+  padding: 0.45rem 1.1rem;
+  background: var(--btn-bg);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--btn-hover);
+  }
+}
+
+/* Delete button */
+#deleteIssueButton {
+  padding: 0.45rem 1.1rem;
+  background: hsla(6, 78%, 57%, 0.1);
+  color: hsl(6, 63%, 46%);
+  border: 1px solid hsla(6, 78%, 57%, 0.35);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+
+  &:hover {
+    background: hsl(6, 63%, 46%);
+    color: white;
+    border-color: transparent;
+  }
+}
+
+/* Mark As Finished button (user modal) */
+#updateIssueStatusButton {
+  padding: 0.5rem 1.3rem;
+  background: hsla(145, 63%, 42%, 0.1);
+  color: hsl(145, 63%, 32%);
+  border: 1px solid hsla(145, 63%, 42%, 0.35);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+
+  &:hover {
+    background: hsl(145, 63%, 42%);
+    color: white;
+    border-color: transparent;
+  }
+}
+
+/* Close button — both modals */
+#closeDetailsModalButton {
+  align-self: flex-end;
+  padding: 0.45rem 1.2rem;
+  background: transparent;
+  color: hsl(240, 12%, 50%);
+  border: 1px solid hsla(255, 31%, 75%, 0.5);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+
+  &:hover {
+    background: hsla(255, 31%, 75%, 0.12);
+    color: var(--text-color);
+  }
+}
+
+/* ============================================================
+ * DETAILS MODAL — content rows
+ * ============================================================ */
+
+.detailRow {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.detailLabel {
+  flex: 0 0 6.5rem;
+  font-weight: 600;
+  color: hsl(240, 12%, 50%);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.detailValue {
+  color: var(--text-color);
+  font-size: 0.92rem;
+}
+
+/* Priority text colours */
+.highText {
+  color: hsl(6, 78%, 50%);
+  font-weight: 600;
+}
+.mediumText {
+  color: hsl(36, 80%, 40%);
+  font-weight: 600;
+}
+.lowText {
+  color: hsl(145, 63%, 35%);
+  font-weight: 600;
+}
+
+/* Status text colours */
+.status_available {
+  color: hsl(145, 63%, 32%);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.status_in_progress {
+  color: hsl(36, 70%, 35%);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.status_finished {
+  color: hsl(253, 39%, 45%);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+#emptyState {
+  width: 100%;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: hsl(240, 12%, 60%);
+  font-size: 1rem;
+  font-style: italic;
 }

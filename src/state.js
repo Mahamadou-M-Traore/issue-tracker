@@ -8,6 +8,7 @@ const state = {
     priority: ['all'],
     assignedOnly: false,
   },
+  selectedIssue: null,
 };
 
 export { state, BASE_URL };
