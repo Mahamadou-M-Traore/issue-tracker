@@ -6,7 +6,11 @@ import {
   logoutRequest,
   getProfileRequest,
 } from './api/auth.api.js';
-import { assignIssueRequest, createIssueRequest } from './api/issues.api.js';
+import {
+  assignIssueRequest,
+  createIssueRequest,
+  deleteIssueRequest,
+} from './api/issues.api.js';
 import {
   createDashboardLayout,
   createAdminModal,
@@ -107,6 +111,7 @@ function setupDashboardListeners() {
       }
     });
 
+  // TODO: Fix listeners getting removed
   const cardModal = document.querySelector('#detailsModalOverlay');
   const selector = document.querySelector('#assignUserSelect');
 
@@ -128,10 +133,27 @@ function setupDashboardListeners() {
     document
       .querySelector('#assignIssueButton')
       .addEventListener('click', async () => {
-        const result = assignIssueRequest(state.selectedIssue, selector.value);
-        alert(`Success: ${(await result).success}`);
-        loadDashboardData();
-        renderDashboard();
+        const result = await assignIssueRequest(
+          state.selectedIssue,
+          selector.value
+        );
+
+        if (result.success === true) {
+          await loadDashboardData();
+          await renderDashboard();
+        } else console.log(result.error);
+        cardModal.classList.toggle('hidden');
+      });
+
+    document
+      .querySelector('#deleteIssueButton')
+      .addEventListener('click', async () => {
+        const result = await deleteIssueRequest(state.selectedIssue);
+        if (result.success === true) {
+          await loadDashboardData();
+          await renderDashboard();
+        } else console.log(result.error);
+        cardModal.classList.toggle('hidden');
       });
   } else {
   }
