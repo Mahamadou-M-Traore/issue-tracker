@@ -2,16 +2,19 @@ import { state } from './state.js';
 import { getIssuesRequest } from './api/issues.api.js';
 import { getUsersRequest } from './api/users.api.js';
 
+import { clearIssues, createIssueCard } from './UI/dashboard.js';
+
 async function loadDashboardData() {
   if (!state.user) return;
   if (state.user.role === 'admin') state.users = getUsersRequest();
 
-  state.issues = getIssuesRequest();
+  state.issues = (await getIssuesRequest()).issues;
   state.filters = {
     status: ['all'],
     priority: ['all'],
     assignedOnly: false,
   };
+  console.log(state);
 }
 
 function renderDashboard() {
@@ -38,7 +41,15 @@ function updateFilters() {
 
   updateIssues();
 }
-function updateIssues() {}
+
+function updateIssues() {
+  clearIssues();
+  // sort
+  const issuesArea = document.querySelector('#issues');
+  state.issues.forEach((issue) =>
+    issuesArea.appendChild(createIssueCard(issue))
+  );
+}
 
 function toggleIssues(event) {
   state.filters.assignedOnly = event.currentTarget.checked;

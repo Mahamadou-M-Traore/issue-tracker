@@ -172,7 +172,7 @@ function createPriorityTabs() {
 function createIssueCard(issue) {
   const issueCard = document.createElement('button');
   issueCard.className = 'issueCard';
-  issueCard.dataset.issueId = issue.publicId;
+  issueCard.dataset.issueId = issue.public_id;
 
   // top row
   const cardHeader = document.createElement('div');
@@ -202,7 +202,7 @@ function createIssueCard(issue) {
 
   const assignedUser = document.createElement('span');
   assignedUser.className = 'assignedUser';
-  assignedUser.textContent = issue.assignedUserFullName;
+  assignedUser.textContent = issue.assigned_to_username;
 
   assignedUserRow.appendChild(assignedUserLabel);
   assignedUserRow.appendChild(assignedUser);
@@ -216,14 +216,14 @@ function createIssueCard(issue) {
 
   const createdAt = document.createElement('span');
   createdAt.className = 'createdAt';
-  createdAt.textContent = `Created: ${issue.createdAt}`;
+  createdAt.textContent = `Created: ${issue.date_created}`;
 
   issueTimestampContainer.appendChild(createdAt);
 
   if (issue.finishedAt) {
     const finishedAt = document.createElement('span');
     finishedAt.className = 'finishedAt';
-    finishedAt.textContent = `Finished: ${issue.finishedAt}`;
+    finishedAt.textContent = `Finished: ${issue.completed_at}`;
 
     issueTimestampContainer.appendChild(finishedAt);
   }
@@ -241,6 +241,10 @@ function createIssueCard(issue) {
   issueCard.appendChild(issueFooter);
 
   return issueCard;
+}
+
+function clearIssues() {
+  document.querySelector('#issues').innerHTML = '';
 }
 
 function createIssueModal() {
@@ -454,6 +458,7 @@ function createUserModal() {
 
 export {
   createDashboardLayout,
+  clearIssues,
   createIssueCard,
   createIssueModal,
   createAdminModal,
