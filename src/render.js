@@ -51,16 +51,36 @@ function updateFilters() {
 
 function updateIssues() {
   clearIssues();
+
   // trim
   let filteredIssues = state.issues.filter((issue) => matchesFilters(issue));
+
   // sort
   filteredIssues = sortIssues(filteredIssues);
+
   // display issues
   const issuesArea = document.querySelector('#issues');
   filteredIssues.forEach((issue) =>
     issuesArea.appendChild(createIssueCard(issue))
   );
+
   // update issue count
+  const count = {
+    available: 0,
+    in_progress: 0,
+    finished: 0,
+  };
+  for (const issue of filteredIssues) count[issue.status]++;
+
+  document.querySelector('#availableIssuesFilterCounter').textContent =
+    count.available;
+  document.querySelector('#inProgressIssuesFilterCounter').textContent =
+    count.in_progress;
+  document.querySelector('#finishedIssuesFilterCounter').textContent =
+    count.finished;
+
+  document.querySelector('#allIssuesFilterCounter').textContent =
+    count.available + count.in_progress + count.finished;
 }
 
 // utility
