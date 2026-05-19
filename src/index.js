@@ -109,6 +109,15 @@ function setupDashboardListeners() {
         event.target.closest('#issueModalOverlay').classList.add('hidden');
       }
     });
+
+  const cardModal = document.querySelector('#detailsModalOverlay');
+  document
+    .querySelectorAll('.issueCard')
+    .forEach((node) =>
+      node.addEventListener('click', (ev) =>
+        cardModal.classList.toggle('hidden')
+      )
+    );
 }
 
 async function handleLogout() {

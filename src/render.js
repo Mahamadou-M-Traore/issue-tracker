@@ -45,15 +45,23 @@ function updateFilters() {
 function updateIssues() {
   clearIssues();
   // sort
+
+  // display issues
   const issuesArea = document.querySelector('#issues');
-  state.issues.forEach((issue) =>
-    issuesArea.appendChild(createIssueCard(issue))
-  );
+  state.issues.forEach((issue) => {
+    if (matchesFilters(issue)) issuesArea.appendChild(createIssueCard(issue));
+  });
+
+  // update issue count
+}
+
+function matchesFilters(issue) {
+  return true;
 }
 
 function toggleIssues(event) {
   state.filters.assignedOnly = event.currentTarget.checked;
-  updateFilters();
+  updateIssues();
 }
 
 function selectStatus(event) {
