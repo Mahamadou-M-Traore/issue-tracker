@@ -22,7 +22,20 @@ function renderDashboard() {
   document.querySelector('#userFullName').textContent = state.user.fullName;
   document.querySelector('#userRole').textContent = state.user.role;
 
+  if (state.user.role === 'admin') populateUsersList();
+
   updateFilters();
+}
+
+function populateUsersList() {
+  const selector = document.querySelector('#assignUserSelect');
+
+  for (const user of state.users) {
+    const option = document.createElement('option');
+    option.value = user.public_id;
+    option.textContent = user.full_name;
+    selector.appendChild(option);
+  }
 }
 
 function updateFilters() {
@@ -48,15 +61,14 @@ function updateIssues() {
 
   // trim
   let filteredIssues = state.issues.filter((issue) => matchesFilters(issue));
-
   // sort
   filteredIssues = sortIssues(filteredIssues);
-
   // display issues
   const issuesArea = document.querySelector('#issues');
   filteredIssues.forEach((issue) =>
     issuesArea.appendChild(createIssueCard(issue))
   );
+  // updateCount
   updateIssueCount(filteredIssues);
 }
 

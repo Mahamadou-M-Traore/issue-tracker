@@ -384,6 +384,7 @@ function createAdminModal() {
 
   const assignUserSelect = document.createElement('select');
   assignUserSelect.id = 'assignUserSelect';
+  assignUserSelect.name = 'userId';
 
   assignUserDiv.appendChild(assignUserLabel);
   assignUserDiv.appendChild(assignUserSelect);

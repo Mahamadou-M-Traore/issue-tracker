@@ -6,7 +6,7 @@ import {
   logoutRequest,
   getProfileRequest,
 } from './api/auth.api.js';
-import { createIssueRequest } from './api/issues.api.js';
+import { assignIssueRequest, createIssueRequest } from './api/issues.api.js';
 import {
   createDashboardLayout,
   createAdminModal,
@@ -70,9 +70,6 @@ function setupLoginListeners() {
 }
 
 // Setup Event for Dashboard Page
-/**
- * #issuesSection for adding issue cards via createIssueCard
- */
 function setupDashboardListeners() {
   document
     .querySelector('#logoutButton')
@@ -111,11 +108,33 @@ function setupDashboardListeners() {
     });
 
   const cardModal = document.querySelector('#detailsModalOverlay');
-  document
-    .querySelectorAll('.issueCard')
-    .forEach((node) =>
-      node.addEventListener('click', () => cardModal.classList.toggle('hidden'))
-    );
+  const selector = document.querySelector('#assignUserSelect');
+
+  document.querySelectorAll('.issueCard').forEach((node) =>
+    node.addEventListener('click', () => {
+      cardModal.classList.toggle('hidden');
+      state.selectedIssue = node.dataset.issueId;
+    })
+  );
+
+  if (state.user.role === 'admin') {
+    document
+      .querySelector('#closeDetailsModalButton')
+      .addEventListener('click', () => {
+        cardModal.classList.toggle('hidden');
+        state.selectedIssue = null;
+      });
+
+    document
+      .querySelector('#assignIssueButton')
+      .addEventListener('click', async () => {
+        const result = assignIssueRequest(state.selectedIssue, selector.value);
+        alert(`Success: ${(await result).success}`);
+        loadDashboardData();
+        renderDashboard();
+      });
+  } else {
+  }
 }
 
 async function handleLogout() {
