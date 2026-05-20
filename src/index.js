@@ -120,7 +120,6 @@ function setupDashboardListeners() {
     .querySelector('#updateIssueStatusButton')
     .addEventListener('click', async () => {
       const nextState = getValidTransition(state.selectedIssue);
-      console.log(nextState);
       if (!nextState) {
         cardModal.classList.toggle('hidden');
         return;

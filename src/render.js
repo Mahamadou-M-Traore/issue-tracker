@@ -19,7 +19,6 @@ async function loadDashboardData() {
     priority: ['all'],
     assignedOnly: false,
   };
-  console.log(state);
 }
 
 function renderDashboard() {

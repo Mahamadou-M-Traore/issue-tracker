@@ -214,16 +214,18 @@ function createIssueCard(issue) {
   const issueTimestampContainer = document.createElement('div');
   issueTimestampContainer.className = 'issueTimestampContainer';
 
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
   const createdAt = document.createElement('span');
   createdAt.className = 'createdAt';
-  createdAt.textContent = `Created: ${new Date(issue.date_created).toLocaleString()}`;
+  createdAt.textContent = `Created: ${new Date(issue.date_created).toLocaleString('en-GB', { timeZone })}`;
 
   issueTimestampContainer.appendChild(createdAt);
 
   if (issue.completed_at) {
     const finishedAt = document.createElement('span');
     finishedAt.className = 'finishedAt';
-    finishedAt.textContent = `Finished: ${new Date(issue.completed_at).toLocaleString()}`;
+    finishedAt.textContent = `Finished: ${new Date(issue.completed_at).toLocaleString('en-GB', { timeZone })}`;
 
     issueTimestampContainer.appendChild(finishedAt);
   }
