@@ -112,23 +112,9 @@ function setupDashboardListeners() {
       }
     });
 
-  // TODO: Fix listeners getting removed
   const cardModal = document.querySelector('#detailsModalOverlay');
   const selector = document.querySelector('#assignUserSelect');
 
-  document.querySelectorAll('.issueCard').forEach((node) =>
-    node.addEventListener('click', () => {
-      cardModal.classList.toggle('hidden');
-      state.selectedIssue = node.dataset.issueId;
-    })
-  );
-
-  document
-    .querySelector('#closeDetailsModalButton')
-    .addEventListener('click', () => {
-      cardModal.classList.toggle('hidden');
-      state.selectedIssue = null;
-    });
   document
     .querySelector('#updateIssueStatusButton')
     .addEventListener('click', async () => {

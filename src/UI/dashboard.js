@@ -1,4 +1,5 @@
 import { getFullName } from '../utils.js';
+import { updateSelectedIssue } from '../utils.js';
 
 function createDashboardLayout() {
   const dashboardContainer = document.createElement('div');
@@ -242,6 +243,11 @@ function createIssueCard(issue) {
   issueCard.appendChild(assignedUserRow);
   issueCard.appendChild(issueFooter);
 
+  issueCard.addEventListener('click', () => {
+    document.querySelector('#detailsModalOverlay').classList.toggle('hidden');
+    updateSelectedIssue(issueCard.dataset.issueId);
+  });
+
   return issueCard;
 }
 
@@ -411,6 +417,10 @@ function createAdminModal() {
   const closeDetailsModalButton = document.createElement('button');
   closeDetailsModalButton.id = 'closeDetailsModalButton';
   closeDetailsModalButton.textContent = 'Close';
+  closeDetailsModalButton.addEventListener('click', () => {
+    document.querySelector('#detailsModalOverlay').classList.toggle('hidden');
+    updateSelectedIssue(null);
+  });
 
   detailsModal.appendChild(detailsHeader);
   detailsModal.appendChild(detailsContent);

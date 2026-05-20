@@ -35,6 +35,7 @@ function renderDashboard() {
 function populateUsersList() {
   const selector = document.querySelector('#assignUserSelect');
 
+  selector.innerHTML = '';
   for (const user of state.users) {
     const option = document.createElement('option');
     option.value = user.public_id;

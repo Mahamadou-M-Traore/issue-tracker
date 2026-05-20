@@ -67,6 +67,10 @@ function getFullName(publicId) {
     if (user.public_id === publicId) return user.full_name;
 }
 
+function updateSelectedIssue(id) {
+  state.selectedIssue = id;
+}
+
 export {
   matchesStatus,
   matchesPriority,
@@ -74,4 +78,5 @@ export {
   sortIssues,
   updateIssueCount,
   getFullName,
+  updateSelectedIssue,
 };
