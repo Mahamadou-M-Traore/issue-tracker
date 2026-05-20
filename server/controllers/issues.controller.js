@@ -65,7 +65,7 @@ export async function updateIssueStatus(req, res) {
       if (result.error === 'Issue not found') {
         return res.status(404).json(result);
       }
-      if (result.error === 'Issue is not assigned to anyone')
+      if (result.error === 'Issue must be assigned first')
         return res.status(409).json(result);
 
       if (result.error === 'Issue not assigned to current user')

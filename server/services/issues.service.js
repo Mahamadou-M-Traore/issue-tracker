@@ -56,7 +56,7 @@ export async function updateStatusService(publicId, newStatus, userId) {
   if (!currentIssue.assigned_to)
     return {
       success: false,
-      error: 'Issue is not assigned to anyone',
+      error: 'Issue must be assigned first',
     };
 
   if (currentIssue.assigned_to !== userId)
@@ -76,14 +76,6 @@ export async function updateStatusService(publicId, newStatus, userId) {
       success: false,
       error: `Cannot transition from ${currentStatus} to ${newStatus}`,
     };
-  }
-
-  // Must be assigned before work starts/finishes
-  if (
-    ['in_progress', 'finished'].includes(newStatus) &&
-    !currentIssue.assigned_to
-  ) {
-    return { success: false, error: 'Issue must be assigned first' };
   }
 
   const updatedIssue = await updateIssueStatus(publicId, newStatus);

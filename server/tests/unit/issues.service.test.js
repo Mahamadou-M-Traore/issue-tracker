@@ -233,7 +233,6 @@ describe('getIssueByIdService() — FR-UC-11', () => {
     );
   });
 });
-
 // ============================================================
 // updateStatusService()   —   FR-UC-04, FR-SC-06
 // ============================================================
@@ -244,7 +243,11 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
 
     invalidStatuses.forEach((status) => {
       it(`returns "Invalid status" for: ${JSON.stringify(status)}`, async () => {
-        const result = await updateStatusService('issue-uuid-001', status);
+        const result = await updateStatusService(
+          'issue-uuid-001',
+          status,
+          'user-uuid-001'
+        );
 
         expect(result.success).toBe(false);
         expect(result.error).toBe('Invalid status');
@@ -252,7 +255,7 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
     });
 
     it('does NOT call the repository for invalid status', async () => {
-      await updateStatusService('issue-uuid-001', 'closed');
+      await updateStatusService('issue-uuid-001', 'closed', 'user-uuid-001');
       expect(issueRepo.findIssueByPublicId).not.toHaveBeenCalled();
     });
   });
@@ -261,7 +264,11 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
     it('returns "Issue not found" when the issue does not exist', async () => {
       issueRepo.findIssueByPublicId.mockResolvedValue(null);
 
-      const result = await updateStatusService('ghost-uuid', 'in_progress');
+      const result = await updateStatusService(
+        'ghost-uuid',
+        'in_progress',
+        'user-uuid-001'
+      );
 
       expect(result.success).toBe(false);
       expect(result.error).toBe('Issue not found');
@@ -273,9 +280,14 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
       issueRepo.findIssueByPublicId.mockResolvedValue({
         ...MOCK_ISSUE,
         status: 'finished',
+        assigned_to: 'user-uuid-001',
       });
 
-      const result = await updateStatusService('issue-uuid-001', 'in_progress');
+      const result = await updateStatusService(
+        'issue-uuid-001',
+        'in_progress',
+        'user-uuid-001'
+      );
 
       expect(result.success).toBe(false);
       expect(result.error).toBe('Finished issues cannot be modified');
@@ -290,7 +302,11 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
         assigned_to: 'user-uuid-001',
       });
 
-      const result = await updateStatusService('issue-uuid-001', 'finished');
+      const result = await updateStatusService(
+        'issue-uuid-001',
+        'finished',
+        'user-uuid-001'
+      );
 
       expect(result.success).toBe(false);
       expect(result.error).toMatch(
@@ -305,7 +321,11 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
         assigned_to: 'user-uuid-001',
       });
 
-      const result = await updateStatusService('issue-uuid-001', 'available');
+      const result = await updateStatusService(
+        'issue-uuid-001',
+        'available',
+        'user-uuid-001'
+      );
 
       expect(result.success).toBe(false);
       expect(result.error).toMatch(
@@ -322,7 +342,11 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
         assigned_to: null,
       });
 
-      const result = await updateStatusService('issue-uuid-001', 'in_progress');
+      const result = await updateStatusService(
+        'issue-uuid-001',
+        'in_progress',
+        'user-uuid-001'
+      );
 
       expect(result.success).toBe(false);
       expect(result.error).toBe('Issue must be assigned first');
@@ -341,7 +365,11 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
         status: 'in_progress',
       });
 
-      const result = await updateStatusService('issue-uuid-001', 'in_progress');
+      const result = await updateStatusService(
+        'issue-uuid-001',
+        'in_progress',
+        'user-uuid-001'
+      );
 
       expect(result.success).toBe(true);
       expect(result.issue.status).toBe('in_progress');
@@ -359,7 +387,11 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
         completed_at: '2026-05-18T12:00:00Z',
       });
 
-      const result = await updateStatusService('issue-uuid-001', 'finished');
+      const result = await updateStatusService(
+        'issue-uuid-001',
+        'finished',
+        'user-uuid-001'
+      );
 
       expect(result.success).toBe(true);
       expect(result.issue.status).toBe('finished');
@@ -376,7 +408,11 @@ describe('updateStatusService() — FR-UC-04, FR-SC-06', () => {
         status: 'in_progress',
       });
 
-      await updateStatusService('issue-uuid-001', 'in_progress');
+      await updateStatusService(
+        'issue-uuid-001',
+        'in_progress',
+        'user-uuid-001'
+      );
 
       expect(issueRepo.updateIssueStatus).toHaveBeenCalledWith(
         'issue-uuid-001',
