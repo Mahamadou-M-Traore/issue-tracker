@@ -99,10 +99,13 @@ router.post('/', createIssue);
  *     summary: Update issue status
  *     security:
  *       - cookieAuth: []
+ *     tags:
+ *       - Issues
  *     parameters:
  *       - in: path
  *         name: publicId
  *         required: true
+ *         description: Public ID of the issue
  *         schema:
  *           type: string
  *     requestBody:
@@ -111,18 +114,97 @@ router.post('/', createIssue);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [status]
+ *             required:
+ *               - status
  *             properties:
  *               status:
  *                 type: string
- *                 enum: [available, in_progress, finished]
+ *                 enum:
+ *                   - available
+ *                   - in_progress
+ *                   - finished
+ *                 example: in_progress
  *     responses:
  *       200:
- *         description: Status updated
+ *         description: Status updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *
  *       400:
- *         description: Invalid transition or validation error
+ *         description: Invalid status transition or validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 error:
+ *                   type: string
+ *                   example: Invalid status transition
+ *
+ *       403:
+ *         description: Issue is not assigned to current user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 error:
+ *                   type: string
+ *                   example: Issue not assigned to current user
+ *
  *       404:
  *         description: Issue not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 error:
+ *                   type: string
+ *                   example: Issue not found
+ *
+ *       409:
+ *         description: Issue is not assigned to anyone
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 error:
+ *                   type: string
+ *                   example: Issue is not assigned to anyone
+ *
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 error:
+ *                   type: string
+ *                   example: Internal Server Error
  */
 router.patch('/:publicId/status', updateIssueStatus);
 

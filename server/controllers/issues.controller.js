@@ -60,11 +60,17 @@ export async function updateIssueStatus(req, res) {
     const { publicId } = req.params;
     const { status } = req.body;
 
-    const result = await updateStatusService(publicId, status);
+    const result = await updateStatusService(publicId, status, req.user.userId);
     if (!result.success) {
       if (result.error === 'Issue not found') {
         return res.status(404).json(result);
       }
+      if (result.error === 'Issue is not assigned to anyone')
+        return res.status(409).json(result);
+
+      if (result.error === 'Issue not assigned to current user')
+        return res.status(403).json(result);
+
       return res.status(400).json(result);
     }
     return res.status(200).json(result);
