@@ -15,7 +15,7 @@ function matchesPriority(issue) {
 }
 
 function matchesStatus(issue) {
-  const status = issue.status;
+  const status = issue.status === 'in_progress' ? 'inProgress' : issue.status;
   if (!state.filters.status.includes('all')) {
     if (!state.filters.status.includes(status)) return false;
   }
