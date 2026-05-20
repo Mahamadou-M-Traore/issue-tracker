@@ -1,4 +1,4 @@
-import { getFullName } from '../utils.js';
+import { getFullName, getIssueStatus } from '../utils.js';
 import { updateSelectedIssue } from '../utils.js';
 
 function createDashboardLayout() {
@@ -169,9 +169,6 @@ function createPriorityTabs() {
   return priorityTabs;
 }
 
-// issues type: button, class: issueCard
-// structure : header, issueDescription, assignedUser, footer
-
 function createIssueCard(issue) {
   const issueCard = document.createElement('button');
   issueCard.className = 'issueCard';
@@ -219,21 +216,21 @@ function createIssueCard(issue) {
 
   const createdAt = document.createElement('span');
   createdAt.className = 'createdAt';
-  createdAt.textContent = `Created: ${issue.date_created}`;
+  createdAt.textContent = `Created: ${new Date(issue.date_created).toLocaleString()}`;
 
   issueTimestampContainer.appendChild(createdAt);
 
-  if (issue.finishedAt) {
+  if (issue.completed_at) {
     const finishedAt = document.createElement('span');
     finishedAt.className = 'finishedAt';
-    finishedAt.textContent = `Finished: ${issue.completed_at}`;
+    finishedAt.textContent = `Finished: ${new Date(issue.completed_at).toLocaleString()}`;
 
     issueTimestampContainer.appendChild(finishedAt);
   }
 
   const issueStatus = document.createElement('span');
   issueStatus.className = `issueStatus ${issue.status}`;
-  issueStatus.textContent = issue.status;
+  issueStatus.textContent = getIssueStatus(issue);
 
   issueFooter.appendChild(issueTimestampContainer);
   issueFooter.appendChild(issueStatus);
@@ -407,7 +404,7 @@ function createAdminModal() {
 
   const updateStatusButton = document.createElement('button');
   updateStatusButton.id = 'updateIssueStatusButton';
-  updateStatusButton.textContent = 'Mark As Finished';
+  updateStatusButton.textContent = 'Progress Issue';
 
   detailsActions.appendChild(assignUserDiv);
   detailsActions.appendChild(assignButton);

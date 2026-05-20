@@ -67,8 +67,36 @@ function getFullName(publicId) {
     if (user.public_id === publicId) return user.full_name;
 }
 
+// for Frontend style of naming
+function getIssueStatus(issue) {
+  const status = issue.status;
+  if (status === 'in_progress') return 'In Progress';
+  else return status;
+}
+
 function updateSelectedIssue(id) {
   state.selectedIssue = id;
+}
+
+function getIssueFromId(id) {
+  // using filtered ones for now so cannot access hidden issues somehow
+  for (const issue of state.filteredIssues) {
+    if (issue.public_id === id) return issue;
+  }
+  return null;
+}
+
+function getValidTransition(issueId) {
+  const issue = getIssueFromId(issueId);
+  if (!issue) return null;
+
+  const VALID_TRANSITIONS = {
+    available: 'in_progress',
+    in_progress: 'finished',
+    finished: null,
+  };
+
+  return VALID_TRANSITIONS[issue.status];
 }
 
 export {
@@ -79,4 +107,6 @@ export {
   updateIssueCount,
   getFullName,
   updateSelectedIssue,
+  getIssueStatus,
+  getValidTransition,
 };
