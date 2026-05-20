@@ -57,7 +57,7 @@ button {
   --input-border: hsla(255, 31%, 75%, 0.5);
   --btn-bg: hsl(253, 39%, 72%);
   --btn-hover: hsl(253, 34%, 64%);
-  --title-color: hsl(6, 63%, 46%);
+  --title-color: hsl(6, 63%, 40%);
   --text-color: hsl(240, 12%, 26%);
   --tab-active: hsl(253, 39%, 72%);
   --error-color: hsl(6, 78%, 57%);
@@ -344,7 +344,7 @@ aside button {
 }
 
 #logoutButton {
-  color: var(--title-color);
+  color: black;
 }
 
 #dashboardContent {

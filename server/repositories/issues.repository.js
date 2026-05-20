@@ -41,7 +41,6 @@ export async function createIssue({ title, description, priority }) {
 
   const values = [title, description, priority];
   const result = await pool.query(query, values);
-
   return result.rows[0];
 }
 

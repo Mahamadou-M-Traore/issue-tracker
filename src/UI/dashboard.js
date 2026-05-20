@@ -1,4 +1,5 @@
-import { getFullName } from '../utils.js';
+import { getFullName, getIssueStatus } from '../utils.js';
+import { updateSelectedIssue } from '../utils.js';
 
 function createDashboardLayout() {
   const dashboardContainer = document.createElement('div');
@@ -168,9 +169,6 @@ function createPriorityTabs() {
   return priorityTabs;
 }
 
-// issues type: button, class: issueCard
-// structure : header, issueDescription, assignedUser, footer
-
 function createIssueCard(issue) {
   const issueCard = document.createElement('button');
   issueCard.className = 'issueCard';
@@ -216,23 +214,25 @@ function createIssueCard(issue) {
   const issueTimestampContainer = document.createElement('div');
   issueTimestampContainer.className = 'issueTimestampContainer';
 
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
   const createdAt = document.createElement('span');
   createdAt.className = 'createdAt';
-  createdAt.textContent = `Created: ${issue.date_created}`;
+  createdAt.textContent = `Created: ${new Date(issue.date_created).toLocaleString('en-GB', { timeZone })}`;
 
   issueTimestampContainer.appendChild(createdAt);
 
-  if (issue.finishedAt) {
+  if (issue.completed_at) {
     const finishedAt = document.createElement('span');
     finishedAt.className = 'finishedAt';
-    finishedAt.textContent = `Finished: ${issue.completed_at}`;
+    finishedAt.textContent = `Finished: ${new Date(issue.completed_at).toLocaleString('en-GB', { timeZone })}`;
 
     issueTimestampContainer.appendChild(finishedAt);
   }
 
   const issueStatus = document.createElement('span');
   issueStatus.className = `issueStatus ${issue.status}`;
-  issueStatus.textContent = issue.status;
+  issueStatus.textContent = getIssueStatus(issue);
 
   issueFooter.appendChild(issueTimestampContainer);
   issueFooter.appendChild(issueStatus);
@@ -241,6 +241,11 @@ function createIssueCard(issue) {
   issueCard.appendChild(issueDescription);
   issueCard.appendChild(assignedUserRow);
   issueCard.appendChild(issueFooter);
+
+  issueCard.addEventListener('click', () => {
+    document.querySelector('#detailsModalOverlay').classList.toggle('hidden');
+    updateSelectedIssue(issueCard.dataset.issueId);
+  });
 
   return issueCard;
 }
@@ -401,7 +406,7 @@ function createAdminModal() {
 
   const updateStatusButton = document.createElement('button');
   updateStatusButton.id = 'updateIssueStatusButton';
-  updateStatusButton.textContent = 'Mark As Finished';
+  updateStatusButton.textContent = 'Progress Issue';
 
   detailsActions.appendChild(assignUserDiv);
   detailsActions.appendChild(assignButton);
@@ -411,6 +416,10 @@ function createAdminModal() {
   const closeDetailsModalButton = document.createElement('button');
   closeDetailsModalButton.id = 'closeDetailsModalButton';
   closeDetailsModalButton.textContent = 'Close';
+  closeDetailsModalButton.addEventListener('click', () => {
+    document.querySelector('#detailsModalOverlay').classList.toggle('hidden');
+    updateSelectedIssue(null);
+  });
 
   detailsModal.appendChild(detailsHeader);
   detailsModal.appendChild(detailsContent);

@@ -45,13 +45,25 @@ export async function getIssueByIdService(publicId) {
   return { success: true, issue };
 }
 
-export async function updateStatusService(publicId, newStatus) {
+export async function updateStatusService(publicId, newStatus, userId) {
   if (!VALID_STATUS.includes(newStatus)) {
     return { success: false, error: 'Invalid status' };
   }
 
   const currentIssue = await findIssueByPublicId(publicId);
   if (!currentIssue) return { success: false, error: 'Issue not found' };
+
+  if (!currentIssue.assigned_to)
+    return {
+      success: false,
+      error: 'Issue must be assigned first',
+    };
+
+  if (currentIssue.assigned_to !== userId)
+    return {
+      success: false,
+      error: 'Issue not assigned to current user',
+    };
 
   // Prevent updates on finished issues
   const currentStatus = currentIssue.status;
@@ -64,14 +76,6 @@ export async function updateStatusService(publicId, newStatus) {
       success: false,
       error: `Cannot transition from ${currentStatus} to ${newStatus}`,
     };
-  }
-
-  // Must be assigned before work starts/finishes
-  if (
-    ['in_progress', 'finished'].includes(newStatus) &&
-    !currentIssue.assigned_to
-  ) {
-    return { success: false, error: 'Issue must be assigned first' };
   }
 
   const updatedIssue = await updateIssueStatus(publicId, newStatus);

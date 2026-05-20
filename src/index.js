@@ -25,6 +25,7 @@ import {
   selectStatus,
   selectPriority,
 } from './render.js';
+import { getValidTransition } from './utils.js';
 
 // Setup Event Listeners for login page
 async function validateLogin(event) {
@@ -112,29 +113,21 @@ function setupDashboardListeners() {
       }
     });
 
-  // TODO: Fix listeners getting removed
   const cardModal = document.querySelector('#detailsModalOverlay');
   const selector = document.querySelector('#assignUserSelect');
 
-  document.querySelectorAll('.issueCard').forEach((node) =>
-    node.addEventListener('click', () => {
-      cardModal.classList.toggle('hidden');
-      state.selectedIssue = node.dataset.issueId;
-    })
-  );
-
-  document
-    .querySelector('#closeDetailsModalButton')
-    .addEventListener('click', () => {
-      cardModal.classList.toggle('hidden');
-      state.selectedIssue = null;
-    });
   document
     .querySelector('#updateIssueStatusButton')
     .addEventListener('click', async () => {
+      const nextState = getValidTransition(state.selectedIssue);
+      if (!nextState) {
+        cardModal.classList.toggle('hidden');
+        return;
+      }
+
       const result = await updateIssueStatusRequest(
         state.selectedIssue,
-        'finished'
+        nextState
       );
       if (result.success === true) {
         await loadDashboardData();
@@ -151,9 +144,9 @@ function setupDashboardListeners() {
           state.selectedIssue,
           selector.value
         );
+        console.log(`assigning success: ${result.success}`);
 
         if (result.success === true) {
-          await updateIssueStatusRequest(state.selectedIssue, 'in_progress');
           await loadDashboardData();
           await renderDashboard();
         } else console.log(result.error);

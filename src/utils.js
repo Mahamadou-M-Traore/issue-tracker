@@ -6,23 +6,27 @@ const priorityRank = {
   low: 1,
 };
 
-function matchesFilters(issue) {
+function matchesPriority(issue) {
   const priority = issue.priority;
-  const status = issue.status;
-
-  if (!state.filters.status.includes('all')) {
-    if (!state.filters.status.includes(status)) return false;
-  }
-
   if (!state.filters.priority.includes('all')) {
     if (!state.filters.priority.includes(priority)) return false;
   }
+  return true;
+}
 
+function matchesStatus(issue) {
+  const status = issue.status === 'in_progress' ? 'inProgress' : issue.status;
+  if (!state.filters.status.includes('all')) {
+    if (!state.filters.status.includes(status)) return false;
+  }
+  return true;
+}
+
+function matchesIdToggle(issue) {
   if (state.filters.assignedOnly) {
     if (!issue.assigned_to || issue.assigned_to != state.user.userId)
       return false;
   }
-
   return true;
 }
 
@@ -44,23 +48,18 @@ function sortIssues(issues) {
   return [...unfinished, ...finished];
 }
 
-function updateIssueCount(filteredIssues) {
-  const count = {
-    available: 0,
-    in_progress: 0,
-    finished: 0,
-  };
-  for (const issue of filteredIssues) count[issue.status]++;
-
+function updateIssueCount() {
   document.querySelector('#availableIssuesFilterCounter').textContent =
-    count.available;
+    state.issueCount.available;
   document.querySelector('#inProgressIssuesFilterCounter').textContent =
-    count.in_progress;
+    state.issueCount.in_progress;
   document.querySelector('#finishedIssuesFilterCounter').textContent =
-    count.finished;
+    state.issueCount.finished;
 
   document.querySelector('#allIssuesFilterCounter').textContent =
-    count.available + count.in_progress + count.finished;
+    state.issueCount.available +
+    state.issueCount.in_progress +
+    state.issueCount.finished;
 }
 
 function getFullName(publicId) {
@@ -68,4 +67,46 @@ function getFullName(publicId) {
     if (user.public_id === publicId) return user.full_name;
 }
 
-export { matchesFilters, sortIssues, updateIssueCount, getFullName };
+// for Frontend style of naming
+function getIssueStatus(issue) {
+  const status = issue.status;
+  if (status === 'in_progress') return 'In Progress';
+  else return status;
+}
+
+function updateSelectedIssue(id) {
+  state.selectedIssue = id;
+}
+
+function getIssueFromId(id) {
+  // using filtered ones for now so cannot access hidden issues somehow
+  for (const issue of state.filteredIssues) {
+    if (issue.public_id === id) return issue;
+  }
+  return null;
+}
+
+function getValidTransition(issueId) {
+  const issue = getIssueFromId(issueId);
+  if (!issue) return null;
+
+  const VALID_TRANSITIONS = {
+    available: 'in_progress',
+    in_progress: 'finished',
+    finished: null,
+  };
+
+  return VALID_TRANSITIONS[issue.status];
+}
+
+export {
+  matchesStatus,
+  matchesPriority,
+  matchesIdToggle,
+  sortIssues,
+  updateIssueCount,
+  getFullName,
+  updateSelectedIssue,
+  getIssueStatus,
+  getValidTransition,
+};
